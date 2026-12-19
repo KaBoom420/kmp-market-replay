@@ -6,7 +6,7 @@ internal fun Compiler.properties(call: Expr.Call): ScriptSettings {
     val a = args(call, "title", "shorttitle", "overlay", "initial_capital", "commission_type",
         "commission_value", "slippage", "default_qty_type", "default_qty_value", "pyramiding",
         "calc_on_every_tick", "calc_on_order_fills", "process_orders_on_close", "currency",
-        "use_bar_magnifier", "margin_long", "margin_short")
+        "use_bar_magnifier", "margin_long", "margin_short", "backtest_fill_limits_assumption")
     val title = a.text("title")
     if (title.isBlank()) t.fail("Give the strategy a title")
     if (a.has("shorttitle")) a.text("shorttitle")
@@ -27,6 +27,9 @@ internal fun Compiler.properties(call: Expr.Call): ScriptSettings {
     val commission = if (a.has("commission_value")) a.fixed("commission_value") * 100 else null
     if (commission != null && commission !in 0.0..1000.0) t.fail("commission_value is in percent, between 0 and 10")
     val slippage = if (a.has("slippage")) a.integer("slippage", 0..100_000) else null
+    val limitTicks = if (a.has("backtest_fill_limits_assumption")) {
+        a.integer("backtest_fill_limits_assumption", 0..100_000)
+    } else null
     val mode = if (a.has("default_qty_type")) when (a.option("default_qty_type")) {
         "strategy.cash" -> SizeMode.CASH
         "strategy.fixed" -> SizeMode.UNITS
@@ -38,7 +41,7 @@ internal fun Compiler.properties(call: Expr.Call): ScriptSettings {
         t.fail("Size must be positive and limited to available equity")
     }
     if ((mode == null) != (size == null)) t.fail("Set default_qty_type and default_qty_value together")
-    return ScriptSettings(title, capital, commission, slippage, size, mode, a.flag("overlay", true))
+    return ScriptSettings(title, capital, commission, slippage, size, mode, a.flag("overlay", true), limitTicks)
 }
 
 private fun Compiler.guard(a: Args, parent: Guard?, fn: Expr.Call): Guard? {

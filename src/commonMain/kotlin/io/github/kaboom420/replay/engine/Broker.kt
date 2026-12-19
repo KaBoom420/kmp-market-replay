@@ -61,7 +61,7 @@ internal open class Broker(
         prints: PrintSequence? = null, tie: Tie = Tie.ADVERSE,
     ) {
         val intent = pending
-        val touch = intent?.touched(fine, sample, prints)
+        val touch = intent?.touched(fine, sample, prints, costs)
         if (touch != null) executeEntry(bar, intent, touch)
         val held = position ?: return
         if (held.stop == null && held.target == null) return

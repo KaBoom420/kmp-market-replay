@@ -7,7 +7,7 @@ import io.github.kaboom420.replay.PriceSeries
 data class ScriptSettings(
     val title: String, val capital: Double? = null, val feeBps: Double? = null,
     val slippageTicks: Int? = null, val size: Double? = null, val sizeMode: SizeMode? = null,
-    val overlay: Boolean = true,
+    val overlay: Boolean = true, val limitTicks: Int? = null,
 )
 
 @kotlinx.serialization.Serializable

@@ -21,16 +21,22 @@ internal class Pending(val order: Entry, var guard: Exit? = null) {
     val direction = if (order.limitOrder != null) -order.side else order.side
     val market get() = level == null
 
-    /** Stop orders cross in the trade direction. Limit orders cross against it. */
-    fun touched(bars: PriceSeries, i: Int, prints: PrintSequence?): Triggered? {
+    /**
+     * Stop orders cross in the trade direction. Limit orders cross against it and, with
+     * [Costs.limitTicks], must trade that far through the level. A limit fills at its level.
+     */
+    fun touched(bars: PriceSeries, i: Int, prints: PrintSequence?, costs: Costs): Triggered? {
         val open = bars.open(i)
-        if (level == null || direction * (open - level) >= 0.0) return Triggered(open, false, bars.time(i))
-        if (direction > 0 && bars.high(i) < level || direction < 0 && bars.low(i) > level) return null
+        if (level == null) return Triggered(open, false, bars.time(i))
+        val limit = order.limitOrder != null
+        fun crosses(price: Double) = if (limit) costs.limitFills(direction * (price - level)) else direction * (price - level) >= 0.0
+        if (crosses(open)) return Triggered(open, false, bars.time(i))
+        if (!crosses(if (direction > 0) bars.high(i) else bars.low(i))) return null
         if (prints != null) {
-            val j = prints.rows.indexOfFirst { direction * (it.price - level) >= 0.0 }
+            val j = prints.rows.indexOfFirst { crosses(it.price) }
             check(j >= 0)
             val row = prints.rows[j]
-            return Triggered(if (order.limitOrder != null) level else row.price, true, row.at, j)
+            return Triggered(if (limit) level else row.price, true, row.at, j)
         }
         return Triggered(level, true, bars.time(i))
     }
@@ -121,7 +127,7 @@ internal class Position(
         return net(at) - costs.fee(at, units)
     }
     private fun stopAt(price: Double) = stop?.let { (price - it) * order.side <= 0.0 } ?: false
-    private fun targetAt(price: Double) = target?.let { (price - it) * order.side >= 0.0 } ?: false
+    private fun targetAt(price: Double) = target?.let { costs.limitFills((price - it) * order.side) } ?: false
     private fun touchesStop(bars: PriceSeries, i: Int) = stopAt(if (order.side > 0) bars.low(i) else bars.high(i))
     private fun touchesTarget(bars: PriceSeries, i: Int) = targetAt(if (order.side > 0) bars.high(i) else bars.low(i))
 

@@ -98,6 +98,22 @@ class EngineTest {
         assertNear(-50.0, coarse.metrics.net)
     }
 
+    @Test fun limitFillsCanRequirePricesThroughTheLevel() {
+        val entry = first.replace("strategy.long)", "strategy.long, limit=95)")
+        val touch = data(c(), c(), c(100, 101, 95, 99))
+        assertEquals(95.0, run(touch, entry).deals.single().trade.entry.price)
+        assertTrue(run(touch, entry, free.copy(limitTicks = 1)).deals.isEmpty())
+        val through = data(c(), c(), c(100, 101, 94, 99))
+        assertEquals(95.0, run(through, entry, free.copy(limitTicks = 1)).deals.single().trade.entry.price)
+        // The script property overrides the app setting, as in TradingView.
+        val declared = entry.replace("strategy(\"Example\")", "strategy(\"Example\", backtest_fill_limits_assumption=1)")
+        assertTrue(run(touch, declared).deals.isEmpty())
+
+        val target = data(c(), c(100), c(100, 110, 99, 105))
+        assertEquals(ExitReason.TARGET, run(target, bracket).deals.single().reason)
+        assertNull(run(target, bracket, free.copy(limitTicks = 1)).deals.single().trade.exit)
+    }
+
     @Test fun pendingEntryCannotCaptureAHighFromBeforeTheFill() {
         val text = bracket.replace("strategy.long)", "strategy.long, limit=95)")
         val m = data(c(), c(), c(102, 110, 93, 98))

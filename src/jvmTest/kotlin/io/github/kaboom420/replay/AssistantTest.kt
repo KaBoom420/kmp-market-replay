@@ -98,7 +98,7 @@ class AssistantTest {
                             test -f "$CODEX_HOME/fixture"
                             cat "$CODEX_HOME/fixture" >&2
                         else
-                            echo 'Logged in using ChatGPT' > "$CODEX_HOME/fixture"
+                            echo 'Signed in with your ChatGPT account' > "$CODEX_HOME/fixture"
                         fi;;
                       logout) echo 'Logged in using an API key' > "$CODEX_HOME/fixture";;
                       *)

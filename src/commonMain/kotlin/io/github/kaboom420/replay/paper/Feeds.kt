@@ -139,12 +139,12 @@ internal fun interface Backfill {
     suspend fun page(key: Instrument, from: Long, until: Long): List<Candle>
 
     companion object {
+        // One keyless client for every page, so a long catch-up reuses its connections.
+        private val shared by lazy { BinanceFutures() }
+
         val public = Backfill { key, from, until ->
-            val client = BinanceFutures()
-            try {
-                client.market.candles(Symbol(key.symbol), key.request().interval,
-                    limit = 499, startTime = from, endTime = until - 1).data.map { it.toChartCandle() }
-            } finally { client.close() }
+            shared.market.candles(Symbol(key.symbol), key.request().interval,
+                limit = 499, startTime = from, endTime = until - 1).data.map { it.toChartCandle() }
         }
     }
 }

@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- Declare `backtest_fill_limits_assumption=N` in `strategy()` to fill limit entries and targets only after prices trade N ticks through the level. Reports and forward plans show the rule.
+- A queued AI request no longer times out before the simulation starts.
+- The Codex login check relies on the CLI exit status and still refuses API-key sessions, so a reworded status line no longer signs you out.
+- Public candle backfill reuses one client for all pages.
+
 ## [0.1.2](https://github.com/KaBoom420/kmp-market-replay/releases/tag/v0.1.2)
 
 - Added a pair sidebar with asset badges on desktop and a swipeable strip on smaller screens.

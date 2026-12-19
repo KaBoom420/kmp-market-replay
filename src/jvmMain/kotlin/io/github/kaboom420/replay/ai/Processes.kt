@@ -84,8 +84,10 @@ internal class Subscription(
     private fun signedIn(directory: Path): Boolean {
         val output = directory.resolve("status")
         if (cli(directory).run(listOf("login", "status"), timeout = 15, status = output) != 0) return false
-        val message = JvmStorage.readText(output, 8192)
-        return message.lineSequence().any { it.trim().startsWith("Logged in using ChatGPT", true) }
+        // The exit status says whether any login exists. Only an API-key session is refused, so a
+        // reworded ChatGPT status line still counts while a paid key never becomes the fallback.
+        val message = JvmStorage.readText(output, 8192).lowercase()
+        return "not logged in" !in message && API_KEY.none { it in message }
     }
 
     override suspend fun connect() = runInterruptible(Dispatchers.IO) {
@@ -124,3 +126,5 @@ internal class Subscription(
         }
     }
 }
+
+private val API_KEY = listOf("api key", "api-key", "apikey", "api_key")

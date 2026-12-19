@@ -78,7 +78,7 @@ EMA starts at the first sample. The default VWAP anchor is the UTC session. A hi
 - `strategy.entry(id, direction)` accepts `strategy.long` or `strategy.short`. Optional `qty` is in units. Use **one** of `limit` or `stop` for a pending entry.
 - `strategy.exit(id, from_entry, ...)` attaches a full bracket or a single boundary. `strategy.close(id)` and `strategy.close_all()` request market exits. `strategy.cancel(id)` and `strategy.cancel_all()` cancel pending instructions.
 - Use an `if` block for conditions. A named `when` is also recognized on entry, exit and close calls in version 5.
-- The script can override `initial_capital`, `commission_value` (percent of notional per fill), `slippage` (whole ticks), and a paired `default_qty_type` / `default_qty_value`. Sizing choices are `strategy.fixed`, `strategy.cash` and `strategy.percent_of_equity`. The UI fee field uses basis points, so `commission_value=0.05` means **5 bp**.
+- The script can override `initial_capital`, `commission_value` (percent of notional per fill), `slippage` (whole ticks), `backtest_fill_limits_assumption` (whole ticks a limit must trade through), and a paired `default_qty_type` / `default_qty_value`. Sizing choices are `strategy.fixed`, `strategy.cash` and `strategy.percent_of_equity`. The UI fee field uses basis points, so `commission_value=0.05` means **5 bp**.
 - A single net position is permitted. Market orders from a completed candle are eligible at the following open. Review [execution details](execution.md) before comparing a result.
 
 ### Plots and extensions

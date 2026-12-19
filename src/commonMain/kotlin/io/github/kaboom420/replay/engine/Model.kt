@@ -10,18 +10,24 @@ import io.github.kaboom420.replay.script.*
 import io.github.kaboom420.replay.sha256
 import kotlin.math.*
 
-/** Editable assumptions. Market orders and triggered stops pay adverse slippage. */
+/**
+ * Editable assumptions. Market orders and triggered stops pay adverse slippage.
+ * Limit entries and targets fill at their level once price trades [limitTicks] ticks beyond it.
+ * Zero fills on a touch, which is optimistic for strategies that rely on limit orders.
+ */
 @kotlinx.serialization.Serializable
 data class Costs(
     val capital: Double = 1000.0, val feeBps: Double = 5.0, val slippageBps: Double = 1.0,
     val slippageTicks: Int? = null, val tickSize: Double = 0.01,
     val allocation: Double = 100.0, val sizeMode: SizeMode = SizeMode.PERCENT,
     val lot: Double = 0.0, val funding: Boolean = false, val limits: Limits? = null,
+    val limitTicks: Int = 0,
 ) {
     init {
         require(capital in 0.01..1e12) { "Capital must be positive" }
         require(feeBps in 0.0..1000.0 && slippageBps in 0.0..1000.0) { "Enter costs in basis points from 0 to 1,000" }
         require(slippageTicks == null || slippageTicks in 0..100_000)
+        require(limitTicks in 0..100_000)
         require(tickSize in 1.0e-12..1_000_000.0 && lot in 0.0..1.0e12)
         require(allocation > 0.0 && allocation <= 1e12 && (sizeMode != SizeMode.PERCENT || allocation <= 100)) {
             "Unlevered size must be positive and at most 100% of equity"
@@ -31,9 +37,14 @@ data class Costs(
     fun apply(script: ScriptSettings) = copy(
         capital = script.capital ?: capital, feeBps = script.feeBps ?: feeBps,
         slippageTicks = script.slippageTicks ?: slippageTicks,
+        limitTicks = script.limitTicks ?: limitTicks,
         allocation = script.size ?: allocation, sizeMode = script.sizeMode ?: sizeMode,
     )
     fun fee(price: Double, units: Double) = price * units * feeBps / 10_000.0
+
+    /** True when a limit at distance [beyond] past its level (positive is through it) would fill. */
+    fun limitFills(beyond: Double): Boolean =
+        if (limitTicks == 0) beyond >= 0.0 else beyond >= (limitTicks - 1e-6) * tickSize
     fun market(price: Double, side: Int): Double {
         val adverse = slippageTicks?.times(tickSize) ?: (price * slippageBps / 10_000.0)
         return (price + side * adverse).also { require(it.isFinite() && it > 0.0) { "Slippage exceeds the fill price" } }

@@ -240,6 +240,7 @@ private fun Methods(d: Desk, close: () -> Unit) {
         ValueRow("Allocation", "${compact(c.allocation)} ${c.sizeMode}")
         ValueRow("Fee per fill", "${compact(c.feeBps)} bp")
         ValueRow("Adverse slippage", c.slippageTicks?.let { "$it ticks" } ?: "${compact(c.slippageBps)} bp")
+        ValueRow("Limit fills", if (c.limitTicks == 0) "On touch" else "${c.limitTicks} ticks through")
         ValueRow("Price tick", compact(c.tickSize))
         if (c.limits != null) ValueRow("Filter snapshot", c.limits.observed.utc())
         else ValueRow("Lot step", if (c.lot == 0.0) "Fractional" else compact(c.lot))

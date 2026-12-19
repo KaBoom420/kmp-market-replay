@@ -188,6 +188,7 @@ internal fun AccountDetails(d: Desk, close: () -> Unit) {
         ValueRow("Capital", "${fmt(terms.capital)} ${plan.instrument.quote}")
         ValueRow("Fee per fill", "${compact(terms.feeBps)} bp")
         ValueRow("Slippage", terms.slippageTicks?.let { "$it ticks" } ?: "${compact(terms.slippageBps)} bp")
+        ValueRow("Limit fills", if (terms.limitTicks == 0) "On touch" else "${terms.limitTicks} ticks through")
         ValueRow("Price step", compact(terms.tickSize))
         ValueRow("Contract rules", terms.limits?.observed?.utc() ?: "Estimated")
         ValueRow("Position size", "${compact(terms.allocation)} ${terms.sizeMode.name.lowercase()}")
