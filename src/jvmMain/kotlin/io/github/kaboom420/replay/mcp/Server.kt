@@ -132,10 +132,11 @@ internal class Protocol(
     }
 
     private suspend fun call(name: String, args: JsonObject): JsonObject = try {
-        withTimeout(timeoutMs) {
-            execution.withLock {
-                // All expensive engine loops check the request context. No two large
-                // archives are held on behalf of separate MCP calls at once.
+        execution.withLock {
+            // The budget starts once this call holds the engine, so time spent queued behind
+            // another simulation is not reported as a slow simulation. All expensive engine
+            // loops check the request context. No two large archives are held at once.
+            withTimeout(timeoutMs) {
                 val result = simulator.call(name, args)
                 currentCoroutineContext().ensureActive()
                 content(result)
