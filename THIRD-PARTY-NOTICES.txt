@@ -669,16 +669,16 @@ Web      androidx.savedstate:savedstate-wasm-js:1.5.0
 JVM      com.squareup.okhttp3:okhttp-jvm:5.5.1
 JVM      com.squareup.okio:okio-jvm:3.18.2
 Web      com.squareup.okio:okio-wasm-js:3.15.0
-JVM      io.github.kaboom420:binance-kmp-connector-jvm:0.2.0
-Web      io.github.kaboom420:binance-kmp-connector-wasm-js:0.2.0
-JVM      io.github.kaboom420:compose-market-chart-binance-jvm:0.1.1
-Web      io.github.kaboom420:compose-market-chart-binance-wasm-js:0.1.1
-JVM      io.github.kaboom420:compose-market-chart-jvm:0.1.1
-Web      io.github.kaboom420:compose-market-chart-wasm-js:0.1.1
-JVM      io.github.kaboom420:kmp-market-indicators-api-jvm:0.1.0
-Web      io.github.kaboom420:kmp-market-indicators-api-wasm-js:0.1.0
-JVM      io.github.kaboom420:kmp-market-indicators-jvm:0.1.0
-Web      io.github.kaboom420:kmp-market-indicators-wasm-js:0.1.0
+JVM      io.github.kaboom420:binance-kmp-connector-jvm:0.3.0
+Web      io.github.kaboom420:binance-kmp-connector-wasm-js:0.3.0
+JVM      io.github.kaboom420:compose-market-chart-binance-jvm:0.3.0
+Web      io.github.kaboom420:compose-market-chart-binance-wasm-js:0.3.0
+JVM      io.github.kaboom420:compose-market-chart-jvm:0.3.0
+Web      io.github.kaboom420:compose-market-chart-wasm-js:0.3.0
+JVM      io.github.kaboom420:kmp-market-indicators-api-jvm:0.3.0
+Web      io.github.kaboom420:kmp-market-indicators-api-wasm-js:0.3.0
+JVM      io.github.kaboom420:kmp-market-indicators-jvm:0.3.0
+Web      io.github.kaboom420:kmp-market-indicators-wasm-js:0.3.0
 JVM      io.ktor:ktor-client-core-jvm:3.6.3
 Web      io.ktor:ktor-client-core-wasm-js:3.6.3
 Web      io.ktor:ktor-client-js-wasm-js:3.6.3
@@ -799,8 +799,8 @@ Web      org.kotlincrypto:error-wasm-js:0.4.0
 
 === Connector and library notices ===
 
-binance-kmp-connector 0.2.0
-https://github.com/KaBoom420/binance-kmp-connector/tree/v0.2.0
+binance-kmp-connector 0.3.0
+https://github.com/KaBoom420/binance-kmp-connector/tree/v0.3.0
 ----------------------------------------------------------------------------
 Binance KMP Connector
 Copyright 2026 KaBoom420
@@ -824,7 +824,7 @@ The Binance Python SDK and Postman collection were consulted to cross-check
 protocol details. See THIRD-PARTY-NOTICES.txt and licenses/Binance-Postman-MIT.txt.
 
 licenses/Binance-MIT.txt
-https://github.com/KaBoom420/binance-kmp-connector/tree/v0.2.0/licenses
+https://github.com/KaBoom420/binance-kmp-connector/tree/v0.3.0/licenses
 ----------------------------------------------------------------------------
 MIT License
 
@@ -849,7 +849,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 licenses/Binance-Postman-MIT.txt
-https://github.com/KaBoom420/binance-kmp-connector/tree/v0.2.0/licenses
+https://github.com/KaBoom420/binance-kmp-connector/tree/v0.3.0/licenses
 ----------------------------------------------------------------------------
 MIT License
 
@@ -873,16 +873,16 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-kmp-market-indicators 0.1.0
-https://github.com/KaBoom420/kmp-market-indicators/tree/v0.1.0
+kmp-market-indicators 0.3.0
+https://github.com/KaBoom420/kmp-market-indicators/tree/v0.3.0
 ----------------------------------------------------------------------------
 KMP Market Indicators
 Copyright 2026 KaBoom420
 
 Streaming technical indicators for Kotlin Multiplatform with provisional candles, warm-up handling and deterministic historical replay.
 
-compose-market-chart 0.1.1
-https://github.com/KaBoom420/compose-market-chart/tree/v0.1.1
+compose-market-chart 0.3.0
+https://github.com/KaBoom420/compose-market-chart/tree/v0.3.0
 ----------------------------------------------------------------------------
 Compose Market Chart
 Copyright 2026 KaBoom420
