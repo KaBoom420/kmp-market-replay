@@ -17,11 +17,19 @@
 
 **Try a strategy on historical candles, then put the same saved rules to work on live prices with virtual money.** Inspect the two bars behind an entry, drag a stop to run an alternative scenario, or challenge the strategy on a chart with the future hidden.
 
-**[v0.1.0](https://github.com/KaBoom420/kmp-market-replay/releases/tag/v0.1.0)** &nbsp; · &nbsp; [Linux x64 ZIP](https://github.com/KaBoom420/kmp-market-replay/releases/download/v0.1.0/kmp-market-replay-0.1.0-linux-x64.zip) &nbsp; · &nbsp; [Web ZIP](https://github.com/KaBoom420/kmp-market-replay/releases/download/v0.1.0/kmp-market-replay-0.1.0-web.zip) &nbsp; · &nbsp; [SHA-256](https://github.com/KaBoom420/kmp-market-replay/releases/download/v0.1.0/SHA256SUMS) &nbsp; · &nbsp; [Apache 2.0](LICENSE)
+**[v0.1.1](https://github.com/KaBoom420/kmp-market-replay/releases/tag/v0.1.1)** &nbsp; · &nbsp; [Linux x64 ZIP](https://github.com/KaBoom420/kmp-market-replay/releases/download/v0.1.1/kmp-market-replay-0.1.1-linux-x64.zip) &nbsp; · &nbsp; [Web ZIP](https://github.com/KaBoom420/kmp-market-replay/releases/download/v0.1.1/kmp-market-replay-0.1.1-web.zip) &nbsp; · &nbsp; [SHA-256](https://github.com/KaBoom420/kmp-market-replay/releases/download/v0.1.1/SHA256SUMS) &nbsp; · &nbsp; [Apache 2.0](LICENSE)
 
 [![BTCUSDT chart with a long position, closed short, Pine editor and results after costs](docs/assets/desktop-1500.png)](https://kaboom420.github.io/kmp-market-replay/)
 
-*BTCUSDT, 15 minutes, November 2026. The supplied EMA example lost 147.36 out of 1,000 USDT in this historical simulation. The first screen in a new session uses generated data so you can explore offline.*
+*BTCUSDT, 15 minutes, November 2026. The supplied EMA example lost 147.36 out of 1,000 USDT in this historical simulation. Live chart opens on public BTCUSDT prices. Backtest works offline with a generated sample or locally cached history.*
+
+## Reading and editing the chart
+
+Live chart, Backtest and every forward account have their own chart and edit history. Click inside a measurement or select a drawing. Select an added indicator on its plot or in the legend. Use **Delete** on the toolbar, the Delete key or Backspace. **Undo** and **Redo** stay in view even on a phone. With the chart focused, use Ctrl/⌘ Z and Ctrl/⌘ Shift Z. The strategy editor handles its own shortcuts.
+
+In Backtest and Forward, faint zones show the original stop and target. A brighter band spans the actual entry and exit. Green means a net gain, red a net loss. Open trades stay translucent. The result appears only when the replay reaches the exit. Trades and strategy plots are read-only.
+
+[![A selected measurement with its Delete and Undo commands](docs/assets/measure-1500.png)](docs/assets/measure-1500.png)
 
 ## First replay
 
@@ -69,7 +77,7 @@ The chart, interpreter, indicators, broker and paper accounts share Kotlin code.
 | --- | --- |
 | [Binance KMP Connector 0.2.0](https://github.com/KaBoom420/binance-kmp-connector/releases/tag/v0.2.0) | Public REST data, candles and WebSocket streams |
 | [KMP Market Indicators 0.1.0](https://github.com/KaBoom420/kmp-market-indicators/releases/tag/v0.1.0) | Streaming analytics and a catalogue of 102 studies |
-| [Compose Market Chart 0.1.0](https://github.com/KaBoom420/compose-market-chart/releases/tag/v0.1.0) | Viewport rendering, drawings, trade rectangles and inspectors |
+| [Compose Market Chart 0.1.1](https://github.com/KaBoom420/compose-market-chart/releases/tag/v0.1.1) | Viewport rendering, drawings, trade rectangles and inspectors |
 
 The [bootstrap script](tools/bootstrap.py) downloads the three release archives and checks pinned SHA-256 digests. A standalone checkout is enough.
 

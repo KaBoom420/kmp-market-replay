@@ -395,26 +395,28 @@ private fun PaperTools(d: Desk, size: Int) {
     val state = d.paperState
     BoxWithConstraints(Modifier.fillMaxWidth().height(43.dp).background(rail)) {
         val small = maxWidth < 610.dp
-        Row(Modifier.fillMaxSize().padding(horizontal = 8.dp).horizontalScroll(rememberScrollState()),
+        Row(Modifier.fillMaxSize().padding(horizontal = 8.dp),
             verticalAlignment = Alignment.CenterVertically) {
-            ToolButton(Lucide.ChartCandlestick, "Appearance") { controls.menu = ChartMenu.APPEARANCE }
-            Action(if (small) "" else "Indicators", Lucide.ChartSpline, label = "Indicators",
-                color = if (controls.studies.isEmpty()) subtle else mint) {
-                if (controls.studies.isEmpty()) controls.edit() else controls.menu = ChartMenu.STUDIES
+            Row(Modifier.weight(1f).horizontalScroll(rememberScrollState()),
+                verticalAlignment = Alignment.CenterVertically) {
+                ToolButton(Lucide.ChartCandlestick, "Appearance") { controls.menu = ChartMenu.APPEARANCE }
+                Action(if (small) "" else "Indicators", Lucide.ChartSpline, label = "Indicators",
+                    color = if (controls.studies.isEmpty()) subtle else mint) {
+                    if (controls.studies.isEmpty()) controls.edit() else controls.menu = ChartMenu.STUDIES
+                }
+                Action(if (small) "" else "Draw", Lucide.Shapes, label = "Drawing tools") { controls.menu = ChartMenu.DRAWINGS }
+                H(5)
+                VRule()
+                H(5)
+                val shown = controls.options.showTrades
+                Action(if (small) "" else "Trades", Lucide.ArrowLeftRight, label = "Trade rectangles",
+                    color = if (shown) mint else dim) { controls.options = controls.options.copy(showTrades = !shown) }
+                ToolButton(Lucide.Scan, "Fit") { state.fit(size) }
+                ToolButton(Lucide.RotateCcw, "Reset") { state.reset() }
+                Action("Follow", if (small) null else Lucide.SkipForward, height = 28, size = 12,
+                    color = mint, fill = tealSurface) { state.follow() }
             }
-            Action(if (small) "" else "Draw", Lucide.Shapes, label = "Drawing tools") { controls.menu = ChartMenu.DRAWINGS }
-            ToolButton(Lucide.Undo2, "Undo", enabled = state.canUndo) { state.undo() }
-            ToolButton(Lucide.Redo2, "Redo", enabled = state.canRedo) { state.redo() }
-            H(5)
-            VRule()
-            H(5)
-            val shown = controls.options.showTrades
-            Action(if (small) "" else "Trades", Lucide.ArrowLeftRight, label = "Trade rectangles",
-                color = if (shown) mint else dim) { controls.options = controls.options.copy(showTrades = !shown) }
-            ToolButton(Lucide.Scan, "Fit") { state.fit(size) }
-            ToolButton(Lucide.RotateCcw, "Reset") { state.reset() }
-            Action("Follow", if (small) null else Lucide.SkipForward, height = 28, size = 12,
-                color = mint, fill = tealSurface) { state.follow() }
+            HistoryActions(d.state, labels = this@BoxWithConstraints.maxWidth >= 830.dp)
         }
     }
 }

@@ -72,15 +72,12 @@ internal fun CompactNav(d: Desk) {
                 T(title, color = color, weight = if (active) strong else medium, size = 11)
             }
         }
+        next("Live chart", Lucide.Activity, Workspace.LIVE, "workspace-live", d::openLive)
         next("Backtest", Lucide.ChartCandlestick, Workspace.REPLAY, "workspace-replay") {
             d.workspace = Workspace.REPLAY
             d.drawer = null
         }
         next("Forward", Lucide.Radio, Workspace.FORWARD, "workspace-forward", d::openStation)
-        next("Live chart", Lucide.Activity, Workspace.LIVE, "workspace-live") {
-            d.liveControls.options = d.liveControls.options.copy(symbol = d.liveSymbol)
-            d.workspace = Workspace.LIVE
-        }
         next("Challenge", Lucide.Trophy, Workspace.CHALLENGE, "workspace-game") {
             if (d.round != null) d.workspace = Workspace.CHALLENGE
             else if (d.result != null) d.newRound()
@@ -91,28 +88,32 @@ internal fun CompactNav(d: Desk) {
 
 @Composable
 internal fun PhoneChartBar(d: Desk, symbol: String, active: Int) {
-    Row(Modifier.fillMaxSize().padding(horizontal = 6.dp).horizontalScroll(rememberScrollState()),
+    Row(Modifier.fillMaxSize().padding(horizontal = 6.dp),
         verticalAlignment = Alignment.CenterVertically) {
-        Row(Modifier.clip(corner()).tap("Change market") { d.modal = Modal.SYMBOL }.testTag("choose-market")
-            .padding(start = 4.dp, end = 6.dp, top = 7.dp, bottom = 7.dp),
+        Row(Modifier.weight(1f).horizontalScroll(rememberScrollState()),
             verticalAlignment = Alignment.CenterVertically) {
-            AssetBadge(symbol, 21)
-            H(6)
-            T(symbol, size = 13, weight = strong)
+            Row(Modifier.clip(corner()).tap("Change market") { d.modal = Modal.SYMBOL }.testTag("choose-market")
+                .padding(start = 4.dp, end = 6.dp, top = 7.dp, bottom = 7.dp),
+                verticalAlignment = Alignment.CenterVertically) {
+                AssetBadge(symbol, 21)
+                H(6)
+                T(symbol, size = 13, weight = strong)
+                H(3)
+                Glyph(Lucide.ChevronDown, dim, 13)
+            }
+            Action(intervalName(active), active = true, down = true, height = 32, size = 12,
+                tag = "choose-interval") { d.modal = Modal.TIMEFRAME }
             H(3)
-            Glyph(Lucide.ChevronDown, dim, 13)
+            ToolButton(Lucide.ChartSpline, "Indicators", active = d.toolbar.studies.isNotEmpty(), n = 36,
+                tag = "indicators") {
+                if (d.toolbar.studies.isEmpty()) d.toolbar.edit() else d.toolbar.menu = ChartMenu.STUDIES
+            }
+            ToolButton(Lucide.Shapes, "Drawing tools", n = 36, tag = "all-tools") { d.toolbar.menu = ChartMenu.DRAWINGS }
+            ToolButton(Lucide.Settings2, "Chart settings", n = 36, tag = "appearance") { d.toolbar.menu = ChartMenu.APPEARANCE }
+            ToolButton(if (d.maximized) Lucide.Minimize2 else Lucide.Maximize2,
+                "Toggle chart focus", n = 36, tag = "maximize") { d.maximized = !d.maximized }
+            ToolButton(Lucide.RotateCcw, "Reset chart", n = 36) { d.state.reset() }
         }
-        Action(intervalName(active), active = true, down = true, height = 32, size = 12,
-            tag = "choose-interval") { d.modal = Modal.TIMEFRAME }
-        H(3)
-        ToolButton(Lucide.ChartSpline, "Indicators", active = d.toolbar.studies.isNotEmpty(), n = 36,
-            tag = "indicators") {
-            if (d.toolbar.studies.isEmpty()) d.toolbar.edit() else d.toolbar.menu = ChartMenu.STUDIES
-        }
-        ToolButton(Lucide.Shapes, "Drawing tools", n = 36, tag = "all-tools") { d.toolbar.menu = ChartMenu.DRAWINGS }
-        ToolButton(Lucide.Settings2, "Chart settings", n = 36, tag = "appearance") { d.toolbar.menu = ChartMenu.APPEARANCE }
-        ToolButton(if (d.maximized) Lucide.Minimize2 else Lucide.Maximize2,
-            "Toggle chart focus", n = 36, tag = "maximize") { d.maximized = !d.maximized }
-        ToolButton(Lucide.RotateCcw, "Reset chart", n = 36) { d.state.reset() }
+        HistoryActions(d.state, labels = false)
     }
 }

@@ -80,7 +80,7 @@ internal val gold = Color(0xFFFFBB65)
 internal val onMint = Color(0xFF06241D)
 internal val tealSurface = Color(0xFF13322F)
 internal val chartColors = ChartColors(background = canvas, text = ink, muted = dim, grid = Color(0xFF19222E),
-    border = divider, selection = mint, surface = hover, panel = panel, up = green, down = red)
+    border = divider, selection = mint, surface = hover, panel = panel)
 internal fun pnlColor(x: Double) = if (x > 0) mint else if (x < 0) red else subtle
 internal fun corner(n: Int = 7) = RoundedCornerShape(n.dp)
 internal fun Modifier.tap(label: String? = null, action: () -> Unit): Modifier = this

@@ -38,6 +38,8 @@ private fun Header(d: Desk) {
                 VRule(24)
                 H(10)
             }
+            Nav("Live chart", d.live, if (tight) null else Lucide.Activity, height = 60,
+                tag = "workspace-live", onClick = d::openLive)
             Nav("Backtest", d.workspace == Workspace.REPLAY, height = 60,
                 icon = if (tight) null else Lucide.ChartCandlestick, tag = "workspace-replay") {
                 d.workspace = Workspace.REPLAY
@@ -45,14 +47,9 @@ private fun Header(d: Desk) {
             }
             Nav("Forward", d.forward, if (tight) null else Lucide.Radio, height = 60,
                 tag = "workspace-forward", onClick = d::openStation)
-            Nav("Live chart", d.live, if (tight) null else Lucide.Activity, height = 60, tag = "workspace-live") {
-                d.liveControls.options = d.liveControls.options.copy(symbol = d.liveSymbol)
-                d.workspace = Workspace.LIVE
-                d.playing = false
-            }
-            if (r != null) Nav("Challenge", d.workspace == Workspace.CHALLENGE,
+            Nav("Challenge", d.workspace == Workspace.CHALLENGE,
                 icon = if (tight) null else Lucide.Trophy, height = 60, tag = "workspace-game") {
-                if (d.round == null) d.newRound() else {
+                if (r == null) d.message("Load a backtest first") else if (d.round == null) d.newRound() else {
                     d.playing = false
                     d.workspace = Workspace.CHALLENGE
                 }
@@ -88,7 +85,7 @@ private fun Header(d: Desk) {
                     H(8)
                     T("Public market data", color = subtle, size = 13, weight = medium)
                     H(14)
-                    Action("Back to replay", Lucide.ArrowLeft, border = outline) { d.workspace = Workspace.REPLAY }
+                    Action("Open backtest", Lucide.ChartCandlestick, border = outline) { d.workspace = Workspace.REPLAY }
                 }
                 Workspace.CHALLENGE -> {
                     Glyph(Lucide.LockKeyhole, dim)
@@ -153,7 +150,7 @@ private fun Footer(d: Desk) {
         T("MCP", Modifier.tap("Connect a local MCP client") { d.modal = Modal.INTEGRATIONS }
             .testTag("mcp").padding(horizontal = 3.dp, vertical = 2.dp), subtle, 11, strong)
         H(14)
-        T("v0.1.0", color = quiet, size = 11, code = true)
+        T("v0.1.1", color = quiet, size = 11, code = true)
     }
 }
 

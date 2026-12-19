@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.1.1](https://github.com/KaBoom420/kmp-market-replay/releases/tag/v0.1.1)
+
+- Live chart opens first, followed by Backtest, Forward and Challenge on every screen size. The historical example loads in the background.
+- Select a measurement by its interior. Remove added drawings and indicators with Delete, Backspace or a touch button. Undo and Redo remain visible above the chart.
+- Distinguish original trade risk from realized gains and losses behind the candles with [Compose Market Chart 0.1.1](https://github.com/KaBoom420/compose-market-chart/releases/tag/v0.1.1).
+- Each paper account keeps its own indicators and edit history. Loading a backtest preserves the live pair and interval.
+- Simulation calculations and saved account formats are unchanged.
+
 ## [0.1.0](https://github.com/KaBoom420/kmp-market-replay/releases/tag/v0.1.0)
 
 First public release of Market Replay on desktop, Android, iOS and WebAssembly.

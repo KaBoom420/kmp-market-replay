@@ -4,6 +4,9 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.unit.Density
+import io.github.kaboom420.chart.Anchor
+import io.github.kaboom420.chart.Drawing
+import io.github.kaboom420.chart.Tool
 import io.github.kaboom420.replay.engine.*
 import io.github.kaboom420.replay.ui.*
 import kotlinx.coroutines.*
@@ -44,6 +47,17 @@ class ScreenTest {
                     scene.render().close()
                     delay(30.milliseconds)
                     save("desktop-$width")
+                    if (width in listOf(1500, 390, 320)) {
+                        val left = r.until - if (width == 1500) 58 else 35
+                        val right = r.until - if (width == 1500) 18 else 13
+                        d.chart.add(Drawing(Tool.MEASURE, Anchor(left, market.bars.close(left)),
+                            Anchor(right, market.bars.close(right))))
+                        d.chart.selectDrawing(0)
+                        scene.render().close()
+                        save("measure-$width")
+                        d.chart.replaceDrawings(emptyList())
+                        d.chart.clearHistory()
+                    }
                     if (width == 1280 || width == 390) {
                         d.drawer = Drawer.ASSISTANT
                         scene.render().close()

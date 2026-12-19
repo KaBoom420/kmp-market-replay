@@ -4,7 +4,7 @@
 
 ## Data and clock
 
-The first chart contains a deterministic generated market. It exercises the editor offline. Use **Load history** to switch to public Binance USD-M futures candles.
+Live chart opens on public BTCUSDT prices. Backtest starts with a deterministic generated market or a locally cached BTCUSDT month. The generated sample works offline. Use **Load history** to switch to public Binance USD-M futures candles.
 
 - The date picker includes the **Through** day in UTC. The command line and MCP use a start-inclusive, end-exclusive interval. For November use `2026-11-01` through `2026-11-30` in the UI, or `2026-11-01` until `2026-12-01` via MCP.
 - A historical download checks [public archives](https://github.com/binance/binance-public-data) against the published SHA-256 files, validates the time grid and OHLCV values, and stops on a gap or duplicate. Archives can lag a completed day. Select an earlier period if a file is missing.

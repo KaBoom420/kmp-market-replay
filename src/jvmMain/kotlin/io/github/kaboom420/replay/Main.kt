@@ -32,7 +32,7 @@ private fun desktopApplication() = application {
     val screen = remember { GraphicsEnvironment.getLocalGraphicsEnvironment().maximumWindowBounds }
     val state = rememberWindowState(width = minOf(1480, screen.width - 44).coerceAtLeast(420).dp,
         height = minOf(920, screen.height - 70).coerceAtLeast(360).dp)
-    Window(title = "Market Replay", state = state, icon = painterResource(Res.drawable.app_icon), onCloseRequest = {
+    Window(title = "Market Replay 0.1.1", state = state, icon = painterResource(Res.drawable.app_icon), onCloseRequest = {
         if (!closing) {
             closing = true
             desk.cancel()

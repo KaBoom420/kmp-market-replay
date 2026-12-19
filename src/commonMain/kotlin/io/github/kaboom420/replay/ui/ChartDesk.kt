@@ -89,6 +89,7 @@ internal fun ChartBar(d: Desk) {
                         height = 32, tag = "trade-rectangles") { opts.options = opts.options.copy(showTrades = !on) }
                 }
             }
+            HistoryActions(d.state, labels = this@BoxWithConstraints.maxWidth >= 940.dp)
             if (!d.live) ToolButton(Lucide.Scan, "Fit all candles", tag = "fit") { d.chart.fit(d.revealed) }
             ToolButton(Lucide.RotateCcw, "Reset chart") { d.state.reset() }
             ToolButton(Lucide.Settings2, "Chart settings", tag = "appearance") { opts.menu = ChartMenu.APPEARANCE }
@@ -96,6 +97,30 @@ internal fun ChartBar(d: Desk) {
                 if (d.maximized) "Exit chart focus" else "Focus chart", tag = "maximize") { d.maximized = !d.maximized }
         }
     }
+}
+
+/** Keep edit commands reachable even when the remaining controls scroll horizontally. */
+@Composable
+internal fun HistoryActions(state: ChartState, labels: Boolean) {
+    H(4)
+    VRule()
+    H(4)
+    state.selectionName?.let { name ->
+        Action(if (labels) "Delete" else "", Lucide.Trash2, label = "Delete $name",
+            color = red, fill = red.copy(alpha = 0.1f), height = 32, size = 12,
+            tag = "delete-selection", tip = "Delete $name · Delete or Backspace") {
+            state.deleteSelection()
+        }
+        H(3)
+    }
+    Action(if (labels) "Undo" else "", Lucide.Undo2, label = "Undo", tag = "undo",
+        color = if (state.canUndo) mint else subtle, height = 33, size = 12, glyph = 17,
+        enabled = state.canUndo, tip = "Undo chart edit · Ctrl/⌘ Z") { state.undo() }
+    ToolButton(Lucide.Redo2, "Redo chart edit · Ctrl/⌘ Shift Z", enabled = state.canRedo,
+        n = 33, tag = "redo") { state.redo() }
+    H(4)
+    VRule()
+    H(4)
 }
 
 @Composable
@@ -121,8 +146,6 @@ private fun Tools(d: Desk) {
         ToolButton(Lucide.Shapes, "All drawing tools", tag = "all-tools") { d.toolbar.menu = ChartMenu.DRAWINGS }
         Rule(Modifier.padding(horizontal = 10.dp, vertical = 6.dp))
         ToolButton(Lucide.Magnet, "Snap to candle", s.magnet) { s.magnet = !s.magnet }
-        ToolButton(Lucide.Undo2, "Undo drawing", enabled = s.canUndo) { s.undo() }
-        ToolButton(Lucide.Redo2, "Redo drawing", enabled = s.canRedo) { s.redo() }
         item(Tool.ERASER, Lucide.Eraser, "Erase drawing")
     }
 }
@@ -142,7 +165,7 @@ internal fun ChartWorkspace(d: Desk, modifier: Modifier) {
             if (d.live) {
                 val interval = Interval.entries.first { it.wire == intervalName(d.liveFrame).lowercase() }
                 BinanceChart(Modifier.weight(1f), d.liveSymbol, interval, toolbar = false,
-                    controls = d.liveControls, state = d.liveState)
+                    feed = d.liveFeed, controls = d.liveControls, state = d.liveState)
             } else if (ui != null) {
                 val r = ui.result
                 val tabs = remember(r) { { trade: Trade -> r.explain(trade) } }

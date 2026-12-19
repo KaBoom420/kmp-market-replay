@@ -1,6 +1,9 @@
 package io.github.kaboom420.replay
 
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.*
+import io.github.kaboom420.chart.Tool
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import io.github.kaboom420.chart.binance.*
 import io.github.kaboom420.replay.ai.Provider
@@ -30,7 +33,8 @@ class WorkspaceTest {
             override fun observe(request: MarketRequest) = flow<QuoteUpdate> { awaitCancellation() }
         }
         val station = Station(session, fixture, folder.root.path.toPath())
-        d = Desk(session, station = station)
+        d = Desk(session, station = station, liveFeed = fixture)
+        assertTrue(d.live)
         d.publish(DisplayRun(replay), true)
         ui.setContent { AppContent(d) }
     }
@@ -44,6 +48,82 @@ class WorkspaceTest {
     private fun node(tag: String) = ui.onNodeWithTag(tag)
     private fun hit(tag: String) = node(tag).performClick()
     private fun waitFor(condition: () -> Boolean) = ui.waitUntil(10_000) { condition() }
+
+    @Test fun chartEditingIsScopedToTheSelectedWorkspace() {
+        val x = listOf("live", "replay", "forward", "game").map {
+            node("workspace-$it").fetchSemanticsNode().boundsInRoot.left
+        }
+        assertTrue(x.zipWithNext().all { it.first < it.second })
+        val chart = node("market-chart")
+        node("undo").assertIsDisplayed().assertIsNotEnabled()
+        node("tool-MEASURE").performScrollTo().performClick()
+        chart.performTouchInput {
+            swipe(Offset(width * 0.18f, height * 0.22f), Offset(width * 0.54f, height * 0.55f), 150)
+        }
+        node("delete-selection").assertIsDisplayed()
+        ui.runOnIdle { assertEquals(Tool.MEASURE, d.chart.drawings.single().tool) }
+        chart.performMouseInput { click(Offset(width * 0.7f, height * 0.65f)) }
+        node("delete-selection").assertDoesNotExist()
+        chart.performMouseInput { click(Offset(width * 0.36f, height * 0.4f)) }
+        node("delete-selection").assertIsDisplayed()
+        chart.performKeyInput { pressKey(Key.Delete) }
+        ui.runOnIdle { assertTrue(d.chart.drawings.isEmpty()) }
+        hit("undo")
+        ui.runOnIdle { assertEquals(Tool.MEASURE, d.chart.drawings.single().tool) }
+        hit("redo")
+        ui.runOnIdle { assertTrue(d.chart.drawings.isEmpty()) }
+        hit("undo")
+        hit("workspace-live")
+        node("undo").assertIsDisplayed().assertIsNotEnabled()
+        ui.runOnIdle {
+            assertTrue(d.live)
+            d.liveState.editStudies(d.liveControls) { add("EMA") }
+        }
+        node("undo").assertIsEnabled().performClick()
+        ui.runOnIdle { assertTrue(d.liveControls.studies.isEmpty()) }
+        hit("workspace-replay")
+        chart.performMouseInput { click(Offset(width * 0.36f, height * 0.4f)) }
+        hit("delete-selection")
+        ui.runOnIdle { assertTrue(d.chart.drawings.isEmpty()) }
+        hit("undo")
+        ui.runOnIdle { assertEquals(Tool.MEASURE, d.chart.drawings.single().tool) }
+    }
+
+    @Test fun editorRetainsItsOwnDeleteAndUndoKeys() {
+        ui.runOnIdle {
+            d.chart.editStudies(d.controls) { add("EMA") }
+            d.chart.selectStudy(d.controls, d.controls.studies.single().key)
+        }
+        node("delete-selection").assertIsDisplayed()
+        node("script-source").performClick().performTextInputSelection(androidx.compose.ui.text.TextRange(1))
+        node("script-source").performKeyInput { pressKey(Key.Delete) }
+        ui.runOnIdle {
+            assertEquals(Examples.average.code.removeRange(1, 2), d.source.text.toString())
+            assertEquals(1, d.controls.studies.size)
+        }
+        node("script-source").performKeyInput { withKeyDown(Key.CtrlLeft) { pressKey(Key.Z) } }
+        ui.runOnIdle { assertEquals(1, d.controls.studies.size) }
+        hit("delete-selection")
+        ui.runOnIdle { assertTrue(d.controls.studies.isEmpty()) }
+        hit("undo")
+        ui.runOnIdle { assertEquals(1, d.controls.studies.size) }
+    }
+
+    @Test fun coldStartPreparesHistoryWithoutLeavingTheFirstTab() {
+        val fresh = Desk(session, archive = Archive(folder.root.path.toPath()), station = d.station, liveFeed = d.liveFeed)
+        ui.runOnIdle {
+            fresh.symbol("ETHUSDT")
+            fresh.frame(5)
+            fresh.start()
+        }
+        waitFor { fresh.busy == null && fresh.result != null }
+        ui.runOnIdle {
+            assertTrue(fresh.live)
+            assertEquals("ETHUSDT", fresh.liveSymbol)
+            assertEquals(5, fresh.liveFrame)
+            assertFalse(fresh.chart.canUndo)
+        }
+    }
 
     @Test fun savedRevisionToFourAccountsThenPauseAll() {
         hit("save-script")
@@ -72,6 +152,17 @@ class WorkspaceTest {
         waitFor { station.connections.value == 4 }
         hit("pause-all")
         waitFor { slots.all { it.state.value.phase == Phase.PAUSED } }
+        ui.runOnIdle {
+            d.selectAccount(slots.first())
+            d.paperState.editStudies(d.paperControls) { add("RSI") }
+            d.selectAccount(slots.last())
+            assertFalse(d.paperState.canUndo)
+            assertTrue(d.paperControls.studies.isEmpty())
+            d.selectAccount(slots.first())
+            assertEquals("RSI", d.paperControls.studies.single().id)
+            d.paperState.undo()
+            assertTrue(d.paperControls.studies.isEmpty())
+        }
         hit("workspace-replay")
         assertEquals("incomplete draft", d.source.text.toString())
     }

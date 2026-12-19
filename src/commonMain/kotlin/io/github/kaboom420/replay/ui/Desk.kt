@@ -6,6 +6,8 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import io.github.kaboom420.chart.*
+import io.github.kaboom420.chart.binance.BinancePublicFeed
+import io.github.kaboom420.chart.binance.MarketFeed
 import io.github.kaboom420.indicators.Studies
 import io.github.kaboom420.replay.*
 import io.github.kaboom420.replay.engine.*
@@ -17,7 +19,7 @@ import kotlinx.datetime.YearMonth
 import kotlin.math.max
 import kotlin.math.min
 
-internal enum class Workspace { REPLAY, FORWARD, LIVE, CHALLENGE }
+internal enum class Workspace { LIVE, REPLAY, FORWARD, CHALLENGE }
 internal enum class Drawer { STRATEGY, TRADE, ASSISTANT, COMPARE, VALIDATE, MATCHES }
 internal enum class Editor { CODE, INPUTS, EXECUTION }
 internal enum class Shelf { OVERVIEW, TRADES, EQUITY, AUDIT }
@@ -70,15 +72,21 @@ internal fun validate(text: String, tick: Double): ValidationState = try {
 /** The workspace keeps editable drafts separate from the last successful run. */
 internal class Desk(
     val scope: CoroutineScope, val archive: Archive = Archive(), val station: Station = Station(scope),
+    val liveFeed: MarketFeed = BinancePublicFeed(),
 ) {
     var selectedAccount by mutableStateOf<String?>(null)
     var paperAccounts by mutableStateOf(false)
     var recentScript by mutableStateOf<String?>(null)
     var afterSave by mutableStateOf(false)
-    private val savedViews = mutableMapOf<String, ChartState>()
+    private class PaperView(small: Boolean) {
+        val chart = ChartState(initialBars = if (small) 50.0 else 112.0)
+        val controls = ChartControls(Studies, ChartOptions(colors = chartColors, priceWidth = if (small) 80.dp else 97.dp))
+    }
+    private val savedViews = mutableMapOf<String, PaperView>()
     var paperState by mutableStateOf(ChartState(initialBars = 112.0))
         private set
-    val paperControls = ChartControls(Studies, ChartOptions(colors = chartColors, priceWidth = 94.dp))
+    var paperControls by mutableStateOf(ChartControls(Studies, ChartOptions(colors = chartColors, priceWidth = 94.dp)))
+        private set
     val forward get() = workspace == Workspace.FORWARD
     var small by mutableStateOf(false)
 
@@ -90,7 +98,10 @@ internal class Desk(
 
     fun selectAccount(item: Station.Slot) {
         if (selectedAccount != item.plan.id) {
-            paperState = savedViews.getOrPut(item.plan.id) { ChartState(initialBars = if (small) 50.0 else 112.0) }
+            val view = savedViews.getOrPut(item.plan.id) { PaperView(small) }
+            paperState = view.chart
+            paperControls = view.controls
+            paperControls.options = paperControls.options.copy(priceWidth = if (small) 80.dp else 97.dp)
             selectedAccount = item.plan.id
         }
         paperAccounts = false
@@ -100,10 +111,10 @@ internal class Desk(
     val chart = ChartState(initialBars = 106.0)
     val liveState = ChartState()
     val controls = ChartControls(Studies, ChartOptions(colors = chartColors, priceFont = androidx.compose.ui.text.font.FontFamily.Monospace, priceWidth = 97.dp))
-    val liveControls = ChartControls(Studies, controls.options)
+    val liveControls = ChartControls(Studies, controls.options.copy(symbol = "BTCUSDT"))
     var liveSymbol by mutableStateOf("BTCUSDT")
     var liveFrame by mutableIntStateOf(15)
-    var workspace by mutableStateOf(Workspace.REPLAY)
+    var workspace by mutableStateOf(Workspace.LIVE)
     var modal by mutableStateOf<Modal?>(null)
     var drawer by mutableStateOf<Drawer?>(Drawer.STRATEGY)
     var editor by mutableStateOf(Editor.CODE)
@@ -156,6 +167,7 @@ internal class Desk(
         when {
             toolbar.menu != null -> toolbar.menu = null
             modal != null -> { modal = null; afterSave = false }
+            state.selectionName != null -> state.clearSelection()
             state.pinnedTrade != null -> state.dismiss()
             forward && paperAccounts -> paperAccounts = false
             state.tool != Tool.CURSOR -> state.tool = Tool.CURSOR
@@ -194,18 +206,21 @@ internal class Desk(
         if (run != null || busy != null) return
         val latest = currentMonth().minusMonths(1)
         val available = archive.months("BTCUSDT").filter { it <= latest }.lastOrNull()
-        if (available == null) demo() else {
+        if (available == null) demo(activate = false) else {
             val spec = PeriodSpec("BTCUSDT", available.firstDay, available.plusMonths(1).firstDay)
-            open(spec, 15, online = false, funding = archive.hasFunding(spec))
+            open(spec, 15, online = false, funding = archive.hasFunding(spec), activate = false)
         }
     }
 
-    fun demo() = perform("Preparing generated sample") {
+    fun demo(activate: Boolean = true) = perform("Preparing generated sample") {
         val m = withContext(Dispatchers.Default) { Market.sample() }
-        load(m, Costs(tickSize = 0.01))
+        load(m, Costs(tickSize = 0.01), activate)
     }
 
-    fun open(spec: PeriodSpec, minutes: Int, online: Boolean, funding: Boolean, filters: Boolean = false) {
+    fun open(
+        spec: PeriodSpec, minutes: Int, online: Boolean, funding: Boolean,
+        filters: Boolean = false, activate: Boolean = true,
+    ) {
         modal = null
         perform(if (online) "Downloading market history" else "Opening local history") {
             val m = archive.open(spec, minutes, online, funding) { report(it) }
@@ -215,7 +230,7 @@ internal class Desk(
             } else null
             val changeSymbol = spec.symbol != market?.symbol
             val tick = limits?.tick ?: if (changeSymbol) suggestedTick(spec.symbol) else costs.tickSize
-            load(m, costs.copy(tickSize = tick, funding = funding, limits = limits, lot = if (changeSymbol) 0.0 else costs.lot))
+            load(m, costs.copy(tickSize = tick, funding = funding, limits = limits, lot = if (changeSymbol) 0.0 else costs.lot), activate)
         }
     }
 
@@ -227,13 +242,26 @@ internal class Desk(
         }
     }
 
+    fun openLive() {
+        workspace = Workspace.LIVE
+        playing = false
+    }
+
+    private fun resetFeed() {
+        liveControls.options = liveControls.options.copy(symbol = liveSymbol, priceRange = null)
+        liveState.reset()
+        liveState.replaceDrawings(emptyList())
+        liveState.clearHistory()
+        liveState.tool = Tool.CURSOR
+    }
+
     fun symbol(name: String) {
         modal = null
         val m = market
         if (live) {
+            if (liveSymbol == name) return
             liveSymbol = name
-            liveState.reset()
-            liveState.replaceDrawings(emptyList())
+            resetFeed()
         } else if (m?.origin == Origin.ARCHIVE) {
             val s = PeriodSpec(name, m.source.start.utcDay(), m.source.until.utcDay())
             open(s, m.bars.minutes, online = !archive.cached(s) || costs.funding && !archive.hasFunding(s),
@@ -244,9 +272,9 @@ internal class Desk(
     fun frame(minutes: Int) {
         modal = null
         if (live) {
+            if (liveFrame == minutes) return
             liveFrame = minutes
-            liveState.reset()
-            liveState.replaceDrawings(emptyList())
+            resetFeed()
             return
         }
         val m = market ?: return
@@ -280,12 +308,10 @@ internal class Desk(
         DisplayRun(r)
     }
 
-    private suspend fun load(m: Market, assumptions: Costs) {
+    private suspend fun load(m: Market, assumptions: Costs, activate: Boolean = true) {
         val next = calculate(m, request(assumptions))
         costs = assumptions
-        liveSymbol = m.symbol.takeIf { symbolPattern.matches(it) } ?: "BTCUSDT"
-        liveFrame = m.bars.minutes
-        publish(next, reset = true)
+        publish(next, reset = true, activate = activate)
     }
 
     fun backtest() {
@@ -306,7 +332,7 @@ internal class Desk(
         validation = null
     }
 
-    fun publish(next: DisplayRun, reset: Boolean) {
+    fun publish(next: DisplayRun, reset: Boolean, activate: Boolean = true) {
         clearResearch()
         round = null
         lock = null
@@ -322,11 +348,12 @@ internal class Desk(
             chart.reset()
             if (small) { chart.show(0.0, 52.0); chart.follow() }
             chart.replaceDrawings(emptyList())
+            chart.clearHistory()
             chart.tool = Tool.CURSOR
         }
         controls.options = controls.options.copy(symbol = m.symbol, quote = m.quote, priceRange = null,
             decimals = max(2, decimals(next.result.costs.tickSize)))
-        workspace = Workspace.REPLAY
+        if (activate) workspace = Workspace.REPLAY
     }
 
     fun example(item: Example) {

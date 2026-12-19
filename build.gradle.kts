@@ -13,7 +13,7 @@ plugins {
 }
 
 group = "io.github.kaboom420"
-version = "0.1.0"
+version = "0.1.1"
 
 kotlin {
     jvmToolchain(21)
@@ -79,8 +79,8 @@ kotlin {
         commonMain.dependencies {
             implementation("io.github.kaboom420:binance-kmp-connector:0.2.0")
             implementation("io.github.kaboom420:kmp-market-indicators:0.1.0")
-            implementation("io.github.kaboom420:compose-market-chart-binance:0.1.0")
-            implementation("io.github.kaboom420:compose-market-chart:0.1.0")
+            implementation("io.github.kaboom420:compose-market-chart-binance:0.1.1")
+            implementation("io.github.kaboom420:compose-market-chart:0.1.1")
             implementation("org.jetbrains.compose.ui:ui:1.13.0")
             implementation("androidx.lifecycle:lifecycle-runtime-compose:2.11.0")
             implementation("org.jetbrains.compose.foundation:foundation:1.13.0")

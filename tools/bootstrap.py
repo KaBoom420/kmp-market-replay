@@ -15,7 +15,7 @@ ROOT = Path(__file__).resolve().parents[1]
 PINS = [
     ("binance-kmp-connector", "0.2.0", "24eadfd81e2fdd9eb022dba2f644cb8704dcaa3e9b838f56d1105e811631348a"),
     ("kmp-market-indicators", "0.1.0", "1db66ab63276ce3e0f8917f9e7e1ae6af7743287cb902db8d7715460555384ad"),
-    ("compose-market-chart", "0.1.0", "9d9b18b67cb91256db288a1dad240ef7e3a8492ba8cb70bcbfa5a46d4359ce43"),
+    ("compose-market-chart", "0.1.1", "c21e9c38e9a0097e9ab990d7921f2ba6d01e510a053e5e11cc5982e8295fee25"),
 ]
 
 

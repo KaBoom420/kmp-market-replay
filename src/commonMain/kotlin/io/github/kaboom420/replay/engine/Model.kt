@@ -135,6 +135,7 @@ class Result(
     val until = request.until ?: market.bars.size
     val mark get() = market.bars.close(until - 1)
     val book by lazy { TradeBook(deals.map { it.trade }) }
+    // This identifies the simulation contract. UI releases preserve earlier fingerprints.
     val id by lazy {
         val refs = if (market.origin == Origin.ARCHIVE && market.hashes.isNotEmpty()) market.hashes.joinToString("")
         else priceHash(market)

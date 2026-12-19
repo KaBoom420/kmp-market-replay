@@ -79,7 +79,7 @@ private fun Integrations(d: Desk) {
         V(12)
         Row(Modifier.fillMaxWidth()) {
             Action("Setup guide", Lucide.BookOpen, color = blue, border = outline) {
-                uri.openUri("https://github.com/KaBoom420/kmp-market-replay/blob/v0.1.0/docs/mcp.md")
+                uri.openUri("https://github.com/KaBoom420/kmp-market-replay/blob/v0.1.1/docs/mcp.md")
             }
         }
         V(3)

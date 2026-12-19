@@ -2,15 +2,15 @@
 
 [Home](../README.md) · [Build guide](building.md) · [Simulation rules](execution.md)
 
-These are reproduction notes for 0.1.0. They distinguish public network checks from offline fixtures. All orders in the application and tests are virtual.
+These are reproduction notes for 0.1.1. They distinguish public network checks from offline fixtures. All orders in the application and tests are virtual.
 
 ## What was exercised
 
 | Target | Checks |
 | --- | --- |
-| Linux x86-64, Java 21 | 60 JVM tests with local archives, opt-in public network checks and speech fixtures. Includes headless screenshots, Compose interaction, paper journals, live recovery, interpreter and MCP tests. |
+| Linux x86-64, Java 21 | 63 JVM tests with local archives, opt-in public network checks and speech fixtures. Includes headless screenshots, Compose interaction, paper journals, live recovery, interpreter and MCP tests. |
 | Android API 34 emulator | 30 tests with public network checks enabled. Debug APK installed and launched separately. |
-| iOS arm64 simulator | 30 tests with public network checks enabled. Xcode UI test separately launches the Swift app, makes a blind decision, reveals the next candles and rotates the simulator. |
+| iOS arm64 simulator | 30 tests with public network checks enabled. Xcode UI test separately launches the Swift app, checks tab order and the switch to Backtest, makes a blind decision, reveals the next candles and rotates the simulator. |
 | WebAssembly, Chrome headless | 30 tests with public network checks enabled. Browser smoke test of the packaged static site under a subpath, REST, WebSocket, archive and funding history. |
 | MCP | JSON-RPC discovery and initialization checks. A Python MCP SDK client negotiated 2025-11-25 and exercised all seven tools, invalid input and a complete four-year run. |
 

@@ -2,7 +2,7 @@
 
 [Home](../README.md) · [Build guide](building.md) · [Testing](testing.md)
 
-Version 0.1.0 uses Kotlin Multiplatform and a common Compose workspace, with separate launchers, networking engines, storage and system integrations.
+Version 0.1.1 uses Kotlin Multiplatform and a common Compose workspace, with separate launchers, networking engines, storage and system integrations.
 
 | Capability | Desktop JVM | Android | iOS | WebAssembly |
 | --- | :---: | :---: | :---: | :---: |
