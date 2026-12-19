@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#0c1119">
+  <title>About the demo · Market Replay</title>
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <style>
+    body { font: 16px/1.65 system-ui,sans-serif; margin: auto; max-width: 44rem;
+      padding: clamp(24px,6vw,72px) 24px; background: #0c1119; color: #b7c8da; }
+    a { color: #3bdfc1; text-underline-offset: .22em; }
+    h1,h2 { color: #e9eff7; letter-spacing: -.025em; line-height: 1.15; }
+    h1 { font-size: clamp(2rem,7vw,3rem); margin: 1em 0 .4em; }
+    h2 { font-size: 1.3rem; margin: 1.65em 0 0; }
+    nav,footer { display:flex; flex-wrap:wrap; column-gap:1.75rem; row-gap:.6rem; align-items:center; }
+    footer { border-top: 1px solid #293647; padding-top: 1.2em; margin-top: 2em; }
+    strong { color: #e9eff7; }
+  </style>
+</head>
+<body>
+  <nav><img src="icon.svg" width="36" height="36" alt=""><a href="./">Open Market Replay</a>
+    <a href="https://github.com/KaBoom420/kmp-market-replay">Source on GitHub</a></nav>
+  <main>
+    <h1>About this demo</h1>
+    <p>Market Replay is an open-source trading simulator by KaBoom420. Try a strategy on generated
+      candles, download historical market data or follow live prices with virtual money.
+      <strong>It cannot submit exchange orders.</strong> Results depend on the simulation rules
+      and do not establish future returns.</p>
+    <h2>Start with a short replay</h2>
+    <p>Click <strong>Run backtest</strong>, select an entry in <strong>Trades</strong> and inspect
+      the two closes that led to it. Save a draft from the editor to reuse it in
+      <strong>Forward</strong>. Each account keeps its own copy and balance. Keep this page
+      visible while running a forward test. Resume paused accounts explicitly.</p>
+    <h2>What stays on this device</h2>
+    <p>The editor, chart and simulator run in the browser. The app stores saved strategies, chart
+      history, practice decisions and virtual account journals using local storage and Cache Storage.
+      Browser storage is shared by pages on the same origin. Other projects on the same origin
+      can potentially read it. Never paste passwords or API keys. For sensitive work use the desktop
+      app offline. Private browsing, storage limits and clearing site data can remove saved work.
+      Export important results before leaving or clearing data.</p>
+    <h2>What uses the network</h2>
+    <p>The static site on GitHub Pages serves the app and logs visitor IP addresses for security
+      under the <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub privacy statement</a>.
+      Historical downloads and live feeds connect directly from your browser to public Binance endpoints
+      and Binance Data Vision. These services see your network address and requested instruments.
+      Availability varies by region. Review the
+      <a href="https://www.binance.com/en/privacy">Binance privacy notice</a>.</p>
+    <p>The app adds no analytics, sign-in or remote strategy storage. The web assistant prepares text for
+      you to copy. If you send it to an AI service, that service receives the text you choose to share.</p>
+    <h2>Project and licenses</h2>
+    <p>Market Replay is independent of Binance, TradingView and OpenAI. It uses its own interpreter for a
+      <a href="https://github.com/KaBoom420/kmp-market-replay/blob/v0.1.0/docs/strategy-language.md">subset of Pine Script</a>.
+      Other names and marks belong to their owners.</p>
+  </main>
+  <footer><a href="./">Back to the simulator</a>
+    <a href="https://github.com/KaBoom420/kmp-market-replay/blob/v0.1.0/LICENSE">Apache 2.0</a>
+    <a href="https://github.com/KaBoom420/kmp-market-replay/blob/v0.1.0/THIRD-PARTY-NOTICES.txt">Third-party notices</a>
+    <a href="https://github.com/KaBoom420/kmp-market-replay/issues">Feedback</a>
+  </footer>
+</body>
+</html>
