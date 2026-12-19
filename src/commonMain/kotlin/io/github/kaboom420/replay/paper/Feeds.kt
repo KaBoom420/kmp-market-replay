@@ -1,6 +1,6 @@
 package io.github.kaboom420.replay.paper
 
-import io.github.kaboom420.binance.BinanceFutures
+import io.github.kaboom420.binance.BinanceClient
 import io.github.kaboom420.binance.Symbol
 import io.github.kaboom420.chart.Candle
 import io.github.kaboom420.chart.binance.*
@@ -139,12 +139,16 @@ internal fun interface Backfill {
     suspend fun page(key: Instrument, from: Long, until: Long): List<Candle>
 
     companion object {
-        // One keyless client for every page, so a long catch-up reuses its connections.
-        private val shared by lazy { BinanceFutures() }
-
-        val public = Backfill { key, from, until ->
-            shared.market.candles(Symbol(key.symbol), key.request().interval,
-                limit = 499, startTime = from, endTime = until - 1).data.map { it.toChartCandle() }
+        /** One public client per catch-up, reused across pages and closed on success or cancellation. */
+        suspend fun withSource(provided: Backfill?, read: suspend (Backfill) -> Unit) {
+            if (provided != null) return read(provided)
+            BinanceClient().use { client ->
+                val market = client.usdFutures.market
+                read(Backfill { key, from, until ->
+                    market.candles(Symbol(key.symbol), key.request().interval,
+                        limit = 499, startTime = from, endTime = until - 1).data.map { it.toChartCandle() }
+                })
+            }
         }
     }
 }

@@ -114,6 +114,25 @@ class EngineTest {
         assertNull(run(target, bracket, free.copy(limitTicks = 1)).deals.single().trade.exit)
     }
 
+    @Test fun qualifyingGapsKeepPriceImprovementWithConservativeLimits() {
+        val costs = free.copy(limitTicks = 2)
+        val buy = first.replace("strategy.long)", "strategy.long, limit=95)")
+        val sell = first.replace("strategy.long)", "strategy.short, limit=105)")
+        for ((entry, direction) in listOf(buy to 1, sell to -1)) {
+            assertTrue(run(data(c(), c(100 - direction * 6)), entry, costs).deals.isEmpty())
+            val better = 100 - direction * 8
+            val order = run(data(c(), c(better)), entry, costs).deals.single()
+            assertEquals(better.toDouble(), order.trade.entry.price)
+            val guard = if (direction > 0) bracket else bracket.replace("strategy.long", "strategy.short")
+            val tooClose = run(data(c(), c(), c(100 + direction * 11)), guard, costs)
+            assertNull(tooClose.deals.single().trade.exit)
+            val open = 100 + direction * 12
+            val fill = run(data(c(), c(), c(open)), guard, costs).deals.single()
+            assertEquals(ExitReason.TARGET, fill.reason)
+            assertEquals(open.toDouble(), fill.trade.exit?.price)
+        }
+    }
+
     @Test fun pendingEntryCannotCaptureAHighFromBeforeTheFill() {
         val text = bracket.replace("strategy.long)", "strategy.long, limit=95)")
         val m = data(c(), c(), c(102, 110, 93, 98))

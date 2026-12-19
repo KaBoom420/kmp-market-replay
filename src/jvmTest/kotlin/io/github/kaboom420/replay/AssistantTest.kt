@@ -118,6 +118,18 @@ class AssistantTest {
                     assertFails { ai.ask("hello") }
                     ai.connect()
                     assertEquals("PROMPT $(echo invalid)", ai.ask("PROMPT $(echo invalid)"))
+                    val fixture = root.resolve("codex/fixture")
+                    Files.writeString(fixture, " \u001b[1mLogged in using ChatGPT\u001b[0m\r\n")
+                    assertEquals("hello", ai.ask("hello"))
+                    for (status in listOf(
+                        "", "Success", "Not logged in", "Logged in using access token",
+                        "Logged in using workload identity", "Logged in using Amazon Bedrock AWS access keys",
+                        "API key configured", "Logged in using ChatGPT\nLogged in using an API key",
+                        "Not signed in with your ChatGPT account", "Logged in using ChatGPT (expired)",
+                    )) {
+                        Files.writeString(fixture, status)
+                        assertFails { ai.ask("hello") }
+                    }
                     ai.logout()
                     assertFails { ai.ask("hello") }
                     Files.list(root).use { assertEquals(2L, it.count()) }

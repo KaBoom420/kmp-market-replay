@@ -18,7 +18,7 @@ internal class Station(
     private val scope: CoroutineScope,
     source: MarketFeed = BinancePublicFeed(),
     private val root: Path = Journal.home,
-    private val backfill: Backfill = Backfill.public,
+    private val backfill: Backfill? = null,
     private val clock: () -> Long = ::nowMs,
 ) {
     private val feeds = Feeds(scope, source, clock)

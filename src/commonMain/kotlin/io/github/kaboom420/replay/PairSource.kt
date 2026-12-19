@@ -1,8 +1,8 @@
 package io.github.kaboom420.replay
 
-import io.github.kaboom420.binance.BinanceFutures
-import io.github.kaboom420.binance.Stream
-import io.github.kaboom420.binance.Symbol
+import io.github.kaboom420.binance.BinanceClient
+import io.github.kaboom420.binance.Channels
+import io.github.kaboom420.binance.StreamTopic
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.*
 import kotlinx.serialization.json.*
@@ -45,8 +45,8 @@ internal interface PairSource {
  */
 internal object BinancePairs : PairSource {
     override suspend fun contracts(): List<Perpetual> = withContext(fileDispatcher) {
-        BinanceFutures().use { api ->
-            api.market.exchangeInfo().data.symbols.mapNotNull { contract ->
+        BinanceClient().use { api ->
+            api.usdFutures.market.exchangeInfo().data.symbols.mapNotNull { contract ->
                 val symbol = contract.symbol.value
                 if (contract.status != "TRADING" || contract.contractType != "PERPETUAL" ||
                     !symbolPattern.matches(symbol) || contract.quoteAsset != symbol.takeLast(4)) return@mapNotNull null
@@ -57,14 +57,21 @@ internal object BinancePairs : PairSource {
         }
     }
 
-    override fun observe(symbols: Set<String>): Flow<Map<String, PairQuote>> = flow {
+    /** Bound the number of subscribed streams even when the sidebar holds many instruments. */
+    internal fun topics(symbols: Set<String>): List<StreamTopic> {
         require(symbols.isNotEmpty() && symbols.all(symbolPattern::matches))
-        val channels = if (symbols.size <= 32) symbols.sorted().flatMap {
-            listOf(Stream.ticker(Symbol(it)), Stream.markPrice(Symbol(it)))
-        } else listOf(Stream.allTickers(), Stream.allMarkPrices())
-        BinanceFutures().use { api ->
-            api.streams.combined(*channels.toTypedArray()).collect { event ->
-                val updates = parse(event.data, symbols)
+        val feed = Channels.usdFutures
+        return if (symbols.size <= 32) symbols.sorted().flatMap {
+            listOf(feed.individualSymbolTickerStreams(it), feed.markPriceStream(it))
+        } else listOf(feed.allMarketTickersStreams(), feed.markPriceStreamForAllMarket())
+    }
+
+    override fun observe(symbols: Set<String>): Flow<Map<String, PairQuote>> = flow {
+        val wanted = symbols.toSet()
+        val channels = topics(wanted)
+        BinanceClient().use { api ->
+            api.stream(channels.first(), *channels.drop(1).toTypedArray()).collect { event ->
+                val updates = parse(event.data, wanted)
                 if (updates.isNotEmpty()) emit(updates)
             }
         }

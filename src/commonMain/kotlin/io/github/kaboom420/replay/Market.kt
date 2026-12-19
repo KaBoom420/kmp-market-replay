@@ -1,7 +1,7 @@
 package io.github.kaboom420.replay
 
 import io.github.kaboom420.chart.Candle
-import io.github.kaboom420.chart.CandleSource
+import io.github.kaboom420.chart.ImmutableCandleSource
 import io.github.kaboom420.chart.PriceHistory
 import io.github.kaboom420.indicators.Bar
 import kotlinx.datetime.LocalDate
@@ -69,7 +69,7 @@ interface PriceSeries {
  */
 class Bars private constructor(
     val start: Long, override val minutes: Int, override val size: Int, private val columns: Array<DoubleArray>,
-) : CandleSource, PriceSeries {
+) : ImmutableCandleSource, PriceSeries {
     override val step = minutes * MINUTE
     val until = start + step * size
     val chart by lazy { PriceHistory(this) }

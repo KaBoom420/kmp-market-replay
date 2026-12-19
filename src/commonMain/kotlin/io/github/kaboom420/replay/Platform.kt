@@ -10,6 +10,9 @@ import okio.Path
 import org.kotlincrypto.hash.sha2.SHA256
 import kotlin.time.Clock
 
+/** Version exposed by the UI, downloads, documentation links and MCP handshake. */
+internal const val APP_VERSION = "0.3.0"
+
 /** Small platform seams. No pricing, signal or order rule lives in a platform implementation. */
 internal expect val fileDispatcher: CoroutineDispatcher
 internal expect fun memoryBudget(): Long

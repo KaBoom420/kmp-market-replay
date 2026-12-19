@@ -1,5 +1,6 @@
 package io.github.kaboom420.replay.mcp
 
+import io.github.kaboom420.replay.APP_VERSION
 import io.github.kaboom420.replay.script.ScriptError
 import kotlinx.coroutines.*
 import kotlinx.coroutines.sync.Mutex
@@ -15,7 +16,7 @@ private const val NS = "io.modelcontextprotocol/"
 private const val MAX_BYTES = 192 * 1024
 private val legacy = listOf("2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05")
 private val supported = buildJsonArray { add(VERSION); legacy.forEach { add(it) } }
-private val product = buildJsonObject { put("name", "kmp-market-replay"); put("version", "0.1.2") }
+private val product = buildJsonObject { put("name", "kmp-market-replay"); put("version", APP_VERSION) }
 private val capabilities = buildJsonObject { putJsonObject("tools") { put("listChanged", false) } }
 private val catalog = buildJsonObject { putJsonArray("tools") { toolsByName.values.forEach { add(it.schema()) } } }
 private val empty = buildJsonObject {}

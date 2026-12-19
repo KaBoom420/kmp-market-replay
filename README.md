@@ -17,7 +17,7 @@
 
 **Try a strategy on historical candles, then put the same saved rules to work on live prices with virtual money.** Inspect the two bars behind an entry, drag a stop to run an alternative scenario, or challenge the strategy on a chart with the future hidden.
 
-**[v0.1.2](https://github.com/KaBoom420/kmp-market-replay/releases/tag/v0.1.2)** &nbsp; · &nbsp; [Linux x64 ZIP](https://github.com/KaBoom420/kmp-market-replay/releases/download/v0.1.2/kmp-market-replay-0.1.2-linux-x64.zip) &nbsp; · &nbsp; [Web ZIP](https://github.com/KaBoom420/kmp-market-replay/releases/download/v0.1.2/kmp-market-replay-0.1.2-web.zip) &nbsp; · &nbsp; [SHA-256](https://github.com/KaBoom420/kmp-market-replay/releases/download/v0.1.2/SHA256SUMS) &nbsp; · &nbsp; [Apache 2.0](LICENSE)
+**[v0.3.0](https://github.com/KaBoom420/kmp-market-replay/releases/tag/v0.3.0)** &nbsp; · &nbsp; [Linux x64 ZIP](https://github.com/KaBoom420/kmp-market-replay/releases/download/v0.3.0/kmp-market-replay-0.3.0-linux-x64.zip) &nbsp; · &nbsp; [Web ZIP](https://github.com/KaBoom420/kmp-market-replay/releases/download/v0.3.0/kmp-market-replay-0.3.0-web.zip) &nbsp; · &nbsp; [SHA-256](https://github.com/KaBoom420/kmp-market-replay/releases/download/v0.3.0/SHA256SUMS) &nbsp; · &nbsp; [Apache 2.0](LICENSE)
 
 [![BTCUSDT chart with a long position, closed short, Pine editor and results after costs](docs/assets/desktop-1500.png)](https://kaboom420.github.io/kmp-market-replay/)
 
@@ -85,9 +85,9 @@ The chart, interpreter, indicators, broker and paper accounts share Kotlin code.
 
 | Project | Role |
 | --- | --- |
-| [Binance KMP Connector 0.2.0](https://github.com/KaBoom420/binance-kmp-connector/releases/tag/v0.2.0) | Public REST data, candles and WebSocket streams |
-| [KMP Market Indicators 0.1.0](https://github.com/KaBoom420/kmp-market-indicators/releases/tag/v0.1.0) | Streaming analytics and a catalogue of 102 studies |
-| [Compose Market Chart 0.1.1](https://github.com/KaBoom420/compose-market-chart/releases/tag/v0.1.1) | Viewport rendering, drawings, trade rectangles and inspectors |
+| [Binance KMP Connector 0.3.0](https://github.com/KaBoom420/binance-kmp-connector/releases/tag/v0.3.0) | Public REST data, candles and WebSocket streams |
+| [KMP Market Indicators 0.3.0](https://github.com/KaBoom420/kmp-market-indicators/releases/tag/v0.3.0) | Streaming analytics and a catalogue of 102 studies |
+| [Compose Market Chart 0.3.0](https://github.com/KaBoom420/compose-market-chart/releases/tag/v0.3.0) | Viewport rendering, drawings, trade rectangles and inspectors |
 
 The [bootstrap script](tools/bootstrap.py) downloads the three release archives and checks pinned SHA-256 digests. A standalone checkout is enough.
 

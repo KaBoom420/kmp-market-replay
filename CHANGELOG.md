@@ -1,11 +1,14 @@
 # Changelog
 
-## Unreleased
+## [0.3.0](https://github.com/KaBoom420/kmp-market-replay/releases/tag/v0.3.0) · 2026-12-20
 
+- Built the demo against the three public 0.3.0 releases. All Binance reads share the same client API. Production trading remains unavailable in the app.
+- Archived charts read immutable columns directly. A live chart shares a stable copy across full indicator calculations and repairs a missed candle close.
+- Recalculate any backtest affected by the new HMA, Ichimoku or CVD conventions. The simulation fingerprint changes with 0.3.0. Existing paper journals keep their original receipts and are checked on open.
 - Declare `backtest_fill_limits_assumption=N` in `strategy()` to fill limit entries and targets only after prices trade N ticks through the level. Reports and forward plans show the rule.
 - A queued AI request no longer times out before the simulation starts.
-- The Codex login check relies on the CLI exit status and still refuses API-key sessions, so a reworded status line no longer signs you out.
-- Public candle backfill reuses one client for all pages.
+- The ChatGPT connection accepts known Codex login messages only after the CLI reports success. Empty, mixed and unrecognized login states cannot start a subscription request.
+- Public candle backfill reuses one client for all pages in a catch-up and closes it on completion, failure or cancellation.
 
 ## [0.1.2](https://github.com/KaBoom420/kmp-market-replay/releases/tag/v0.1.2)
 
@@ -34,4 +37,4 @@ First public release of Market Replay on desktop, Android, iOS and WebAssembly.
 - Draft and revise strategies with optional providers, offline desktop speech and a read-only stdio MCP server.
 - Distribute a Linux x86-64 application bundle requiring Java 21, a static WebAssembly bundle and buildable mobile source projects.
 
-[Platform matrix and limitations](docs/feature-matrix.md) · [Test record](docs/testing.md) · [Release files](https://github.com/KaBoom420/kmp-market-replay/releases/tag/v0.1.0)
+[Platform matrix and limitations](docs/feature-matrix.md) · [Test record](docs/testing.md) · [Release files](https://github.com/KaBoom420/kmp-market-replay/releases/tag/v0.3.0)

@@ -10,7 +10,7 @@ import tempfile
 from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = "0.1.2"
+VERSION = "0.3.0"
 PREFIX = f"kmp-market-replay-{VERSION}"
 
 

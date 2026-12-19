@@ -150,7 +150,7 @@ private fun Footer(d: Desk) {
         T("MCP", Modifier.tap("Connect a local MCP client") { d.modal = Modal.INTEGRATIONS }
             .testTag("mcp").padding(horizontal = 3.dp, vertical = 2.dp), subtle, 11, strong)
         H(14)
-        T("v0.1.2", color = quiet, size = 11, code = true)
+        T("v$APP_VERSION", color = quiet, size = 11, code = true)
     }
 }
 

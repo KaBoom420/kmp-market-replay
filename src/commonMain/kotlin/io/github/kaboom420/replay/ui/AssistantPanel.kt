@@ -135,7 +135,7 @@ private fun Voice(a: Assistant, enabled: Boolean) {
     } else {
         val uri = LocalUriHandler.current
         Action("Set up offline dictation", Lucide.Mic, color = blue, height = 31) {
-            uri.openUri("https://github.com/KaBoom420/kmp-market-replay/blob/v0.1.2/docs/assistant.md#offline-dictation")
+            uri.openUri("https://github.com/KaBoom420/kmp-market-replay/blob/v$APP_VERSION/docs/assistant.md#offline-dictation")
         }
     }
 }
@@ -164,7 +164,7 @@ internal fun AssistantPanel(d: Desk) {
     val uri = LocalUriHandler.current
     PaneTitle("Assistant", Lucide.Sparkles, violet, { d.drawer = if (d.small) null else Drawer.STRATEGY }) {
         ToolButton(Lucide.BookOpen, "Assistant guide", n = 30) {
-            uri.openUri("https://github.com/KaBoom420/kmp-market-replay/blob/v0.1.2/docs/assistant.md")
+            uri.openUri("https://github.com/KaBoom420/kmp-market-replay/blob/v$APP_VERSION/docs/assistant.md")
         }
         if (desktop) ToolButton(Lucide.Unplug, "MCP integration", n = 30) { d.modal = Modal.INTEGRATIONS }
     }

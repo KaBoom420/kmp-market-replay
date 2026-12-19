@@ -1,6 +1,6 @@
 package io.github.kaboom420.replay.engine
 
-import io.github.kaboom420.binance.BinanceFutures
+import io.github.kaboom420.binance.BinanceClient
 import io.github.kaboom420.binance.Symbol
 import io.github.kaboom420.replay.Storage
 import io.github.kaboom420.replay.symbolPattern
@@ -53,7 +53,7 @@ data class Limits(
         /** One public exchange-info request for a whole list of start candidates. */
         suspend fun refreshAll(symbols: List<String>, root: Path = Storage.cache): Map<String, Limits> = withContext(fileDispatcher) {
             require(symbols.isNotEmpty() && symbols.all(symbolPattern::matches))
-            val data = BinanceFutures().use { it.market.exchangeInfo().data }
+            val data = BinanceClient().use { it.usdFutures.market.exchangeInfo().data }
             symbols.distinct().associateWith { symbol ->
                 val row = data.symbols.firstOrNull { it.symbol == Symbol(symbol) } ?: error("No filter data for $symbol")
                 val filters = row.filters.associateBy { it.getValue("filterType").jsonPrimitive.content }

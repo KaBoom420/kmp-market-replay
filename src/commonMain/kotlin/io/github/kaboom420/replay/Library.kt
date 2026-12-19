@@ -69,7 +69,7 @@ object Library {
     internal fun export(r: Result, includeEquity: Boolean, check: () -> Unit, member: Member) {
         member("strategy.pine") { append(r.request.code) }
         member("run.txt") {
-            appendLine("Market Replay 0.1.2 | Simulation")
+            appendLine("Market Replay $APP_VERSION | Simulation")
             appendLine("Exported ${Clock.System.now()}")
             appendLine("Run ${r.id}")
             appendLine("Script SHA-256 ${sha256(r.request.code)}")

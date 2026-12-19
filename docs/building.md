@@ -4,11 +4,11 @@
 
 ## Linux download
 
-Download [the x86-64 ZIP and SHA256SUMS](https://github.com/KaBoom420/kmp-market-replay/releases/tag/v0.1.2) into one folder. Use a Java 21 installation with desktop modules. The portable ZIP contains the Linux native rendering library and application dependencies. You provide the Java runtime.
+Download [the x86-64 ZIP and SHA256SUMS](https://github.com/KaBoom420/kmp-market-replay/releases/tag/v0.3.0) into one folder. Use a Java 21 installation with desktop modules. The portable ZIP contains the Linux native rendering library and application dependencies. You provide the Java runtime.
 
 ```sh
 sha256sum --check --ignore-missing SHA256SUMS
-unzip kmp-market-replay-0.1.2-linux-x64.zip
+unzip kmp-market-replay-0.3.0-linux-x64.zip
 ./MarketReplay/MarketReplay
 ```
 
@@ -19,13 +19,13 @@ Check that the Linux filename appears with `OK`. If your extractor drops the exe
 Use JDK 21, Python 3.9+ and the checked-in Gradle wrapper. The first dependency resolution needs internet access. This project uses Kotlin 2.5.0, Compose Multiplatform 1.13.0 and Android Gradle Plugin 9.4.1. If your Gradle environment configures Android targets, set `ANDROID_HOME` to an installed SDK with Android API 37.2.
 
 ```sh
-git clone --branch v0.1.2 https://github.com/KaBoom420/kmp-market-replay.git
+git clone --branch v0.3.0 https://github.com/KaBoom420/kmp-market-replay.git
 cd kmp-market-replay
 python3 tools/bootstrap.py
 ./gradlew jvmTest run
 ```
 
-When updating from 0.1.0, move the previous chart cache aside with `mv .market-deps/compose-market-chart .market-deps/compose-market-chart-0.1.0` before running the bootstrap script. Skip this step on a clean checkout.
+When upgrading an existing checkout, move the old `.market-deps` directory aside before running the bootstrap script. Leave saved strategies, journals and market data in place. Skip this step on a clean checkout.
 
 The bootstrap step downloads three public starter ZIPs. It checks each release SHA-256, extracts the Maven-format repositories under `.market-deps/` and verifies their file inventories on subsequent runs. For offline installation of these three dependencies, put the original ZIPs together in a folder and use `python3 tools/bootstrap.py --archives /absolute/path/to/archives`. Other Gradle dependencies must still be cached. No GitHub token, publication to Maven Local or sibling repository is required.
 
@@ -71,7 +71,7 @@ The [public demo](https://kaboom420.github.io/kmp-market-replay/) runs entirely 
 ./gradlew createDistributable wasmJsBrowserDistribution
 python3 tools/package.py --out build/public-release
 mkdir -p build/site/kmp-market-replay
-unzip build/public-release/kmp-market-replay-0.1.2-web.zip -d build/site/kmp-market-replay
+unzip build/public-release/kmp-market-replay-0.3.0-web.zip -d build/site/kmp-market-replay
 python3 -m http.server 8080 --bind 127.0.0.1 --directory build/site
 ```
 

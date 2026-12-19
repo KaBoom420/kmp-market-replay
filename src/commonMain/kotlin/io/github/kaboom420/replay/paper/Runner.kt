@@ -19,7 +19,7 @@ internal data class Snapshot(
  * or close is on disk. A stopped clock never creates a trade at a past price.
  */
 internal class Runner(
-    private val journal: Journal, private val backfill: Backfill = Backfill.public,
+    private val journal: Journal, private val backfill: Backfill? = null,
     private val clock: () -> Long = ::nowMs,
 ) {
     private val account = journal.paper
@@ -42,16 +42,18 @@ internal class Runner(
         if (from >= until) return
         val count = (until - from) / key.step
         require(count <= 550_000) { "Gap exceeds 550,000 candles. Prior positions remain saved." }
-        while (from < until) {
-            currentCoroutineContext().ensureActive()
-            val end = minOf(until, from + 499L * key.step)
-            val rows = backfill.page(key, from, end)
-            require(rows.isNotEmpty() && rows.first().time == from && rows.last().time < end) {
-                "Public history is incomplete. Resume to retry."
+        Backfill.withSource(backfill) { source ->
+            while (from < until) {
+                currentCoroutineContext().ensureActive()
+                val end = minOf(until, from + 499L * key.step)
+                val rows = source.page(key, from, end)
+                require(rows.isNotEmpty() && rows.first().time == from && rows.last().time < end) {
+                    "Public history is incomplete. Resume to retry."
+                }
+                add(rows, false)
+                from = checkNotNull(account.expected)
+                if (from < until) delay(150)
             }
-            add(rows, false)
-            from = checkNotNull(account.expected)
-            if (from < until) delay(150)
         }
     }
 

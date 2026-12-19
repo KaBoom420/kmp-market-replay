@@ -13,9 +13,9 @@ from zipfile import ZipFile
 
 ROOT = Path(__file__).resolve().parents[1]
 PINS = [
-    ("binance-kmp-connector", "0.2.0", "24eadfd81e2fdd9eb022dba2f644cb8704dcaa3e9b838f56d1105e811631348a"),
-    ("kmp-market-indicators", "0.1.0", "1db66ab63276ce3e0f8917f9e7e1ae6af7743287cb902db8d7715460555384ad"),
-    ("compose-market-chart", "0.1.1", "c21e9c38e9a0097e9ab990d7921f2ba6d01e510a053e5e11cc5982e8295fee25"),
+    ("binance-kmp-connector", "0.3.0", "47bdd2410bc514739a7bbf430f964d276d6eef632a6710ef459d7eec27f08153"),
+    ("kmp-market-indicators", "0.3.0", "5a1110847eecff188b571f9edf8a84d63895127ec10660c94388628c9f1f4fd9"),
+    ("compose-market-chart", "0.3.0", "0913a8565c87a40e819ed3f4766b6f4627bd0152e1e6426aec9987dd6eaaef05"),
 ]
 
 

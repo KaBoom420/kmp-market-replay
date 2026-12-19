@@ -71,7 +71,7 @@ Write each series calculation at top level and use the result in conditions. Stu
 | `math.` | `abs`, `min`, `max`, `avg`, `sum`, `round`, `round_to_mintick`, `floor`, `ceil`, `pow`, `sqrt`, `log`, `log10`, `exp`, `sign`, `sin`, `cos`, `tan`, constants `pi` and `e` |
 | Conversion | `int(x)`, `float(x)`, `bool(x)`, `color.new(color, transparency)` |
 
-EMA starts at the first sample. The default VWAP anchor is the UTC session. A history starting mid-session can give a different value. Consult the [function signatures](../src/commonMain/kotlin/io/github/kaboom420/replay/script/Studies.kt) and [indicator conventions](https://github.com/KaBoom420/kmp-market-indicators/blob/v0.1.0/docs/calculation.md) for seed, warm-up and missing-value behavior.
+EMA starts at the first sample. The default VWAP anchor is the UTC session. A history starting mid-session can give a different value. Consult the [function signatures](../src/commonMain/kotlin/io/github/kaboom420/replay/script/Studies.kt) and [indicator conventions](https://github.com/KaBoom420/kmp-market-indicators/blob/v0.3.0/docs/calculation.md) for seed, warm-up and missing-value behavior.
 
 ### Orders
 
@@ -85,7 +85,7 @@ EMA starts at the first sample. The default VWAP anchor is the UTC session. A hi
 
 Use `plot` or `hline` at global scope with constant colors. Line, step, area, circles and columns are supported. `plot.style_histogram` uses columns and `plot.style_linebr` uses the line renderer. `display.none` hides a plot. Nonzero plot offsets are disabled.
 
-The following **Market Replay extensions** allow a separate pane and access to the [study catalogue](https://github.com/KaBoom420/kmp-market-indicators/blob/v0.1.0/docs/catalogue.md). The output column starts at zero. Pass up to six parameters in catalogue order. Omitted values keep their defaults.
+The following **Market Replay extensions** allow a separate pane and access to the [study catalogue](https://github.com/KaBoom420/kmp-market-indicators/blob/v0.3.0/docs/catalogue.md). The output column starts at zero. Pass up to six parameters in catalogue order. Omitted values keep their defaults.
 
 ```pinescript
 plot(replay.study("SMA", 0, 20), "SMA 20", color.teal)

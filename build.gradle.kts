@@ -13,7 +13,7 @@ plugins {
 }
 
 group = "io.github.kaboom420"
-version = "0.1.2"
+version = "0.3.0"
 
 kotlin {
     jvmToolchain(21)
@@ -77,10 +77,10 @@ kotlin {
             }
         }
         commonMain.dependencies {
-            implementation("io.github.kaboom420:binance-kmp-connector:0.2.0")
-            implementation("io.github.kaboom420:kmp-market-indicators:0.1.0")
-            implementation("io.github.kaboom420:compose-market-chart-binance:0.1.1")
-            implementation("io.github.kaboom420:compose-market-chart:0.1.1")
+            implementation("io.github.kaboom420:binance-kmp-connector:0.3.0")
+            implementation("io.github.kaboom420:kmp-market-indicators:0.3.0")
+            implementation("io.github.kaboom420:compose-market-chart-binance:0.3.0")
+            implementation("io.github.kaboom420:compose-market-chart:0.3.0")
             implementation("org.jetbrains.compose.ui:ui:1.13.0")
             implementation("androidx.lifecycle:lifecycle-runtime-compose:2.11.0")
             implementation("org.jetbrains.compose.foundation:foundation:1.13.0")
@@ -148,7 +148,18 @@ tasks.matching { it.name == "compileProductionExecutableKotlinWasmJs" }.configur
     mustRunAfter("compileTestDevelopmentExecutableKotlinWasmJs")
 }
 
+// Do not satisfy an explicitly requested public probe with a cached offline result.
+val probeNetwork = providers.environmentVariable("REPLAY_CHECK_NETWORK").map { it == "1" }.orElse(false)
+tasks.matching { it.name in setOf("jvmTest", "wasmJsBrowserTest", "iosSimulatorArm64Test") }.configureEach {
+    inputs.property("publicNetwork", probeNetwork)
+    outputs.upToDateWhen { !probeNetwork.get() }
+    outputs.doNotCacheIf("Opt-in public market checks") { probeNetwork.get() }
+}
+
 tasks.named<Test>("jvmTest") {
+    val fixtures = listOf("REPLAY_CHECK_ARCHIVE", "REPLAY_SPEECH_TEST").map { providers.environmentVariable(it) }
+    outputs.upToDateWhen { fixtures.none { it.isPresent } }
+    outputs.doNotCacheIf("Local archive or speech fixtures") { fixtures.any { it.isPresent } }
     environment("MARKET_REPLAY_HOME", layout.buildDirectory.dir("test-data").get().asFile.absolutePath)
     maxHeapSize = "2g"
     systemProperty("skiko.renderApi", "SOFTWARE")

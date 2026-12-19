@@ -23,7 +23,8 @@ internal class Pending(val order: Entry, var guard: Exit? = null) {
 
     /**
      * Stop orders cross in the trade direction. Limit orders cross against it and, with
-     * [Costs.limitTicks], must trade that far through the level. A limit fills at its level.
+     * [Costs.limitTicks], must trade that far through the level. A qualifying open fills at
+     * the opening price. An intrabar limit crossing fills at the original level.
      */
     fun touched(bars: PriceSeries, i: Int, prints: PrintSequence?, costs: Costs): Triggered? {
         val open = bars.open(i)

@@ -12,7 +12,8 @@ import kotlin.math.*
 
 /**
  * Editable assumptions. Market orders and triggered stops pay adverse slippage.
- * Limit entries and targets fill at their level once price trades [limitTicks] ticks beyond it.
+ * A limit needs [limitTicks] ticks of favorable penetration. It fills at the limit intrabar
+ * or at a better opening price when the open itself qualifies.
  * Zero fills on a touch, which is optimistic for strategies that rely on limit orders.
  */
 @kotlinx.serialization.Serializable
@@ -146,11 +147,12 @@ class Result(
     val until = request.until ?: market.bars.size
     val mark get() = market.bars.close(until - 1)
     val book by lazy { TradeBook(deals.map { it.trade }) }
-    // This identifies the simulation contract. UI releases preserve earlier fingerprints.
+    // The limit rule and updated indicator conventions require a new simulation contract.
+    // Keep this version fixed across subsequent UI-only releases.
     val id by lazy {
         val refs = if (market.origin == Origin.ARCHIVE && market.hashes.isNotEmpty()) market.hashes.joinToString("")
         else priceHash(market)
-        sha256("0.1.0|${market.label}|${market.bars.start}|${market.bars.until}|$refs|" +
+        sha256("0.3.0|${market.label}|${market.bars.start}|${market.bars.until}|$refs|" +
             "${if (costs.funding) market.funding.joinToString() else "off"}|${request.fingerprint()}")
     }
     fun deal(id: String): Deal? = id.toIntOrNull()?.let { deals.getOrNull(it - 1) }

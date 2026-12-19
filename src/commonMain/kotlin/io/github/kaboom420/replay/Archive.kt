@@ -1,6 +1,6 @@
 package io.github.kaboom420.replay
 
-import io.github.kaboom420.binance.BinanceFutures
+import io.github.kaboom420.binance.BinanceClient
 import io.github.kaboom420.binance.Interval
 import io.github.kaboom420.binance.Symbol
 import kotlinx.coroutines.async
@@ -290,13 +290,13 @@ class Archive(
             }.filter { it.at in spec.start.millis() until spec.until.millis() }.also { validateFunding(spec, it) }
         }
         require(online) { "Funding for this period is not cached" }
-        val client = BinanceFutures()
+        val client = BinanceClient()
         val events = mutableListOf<Funding>()
         val until = spec.until.millis()
         try {
             var next = spec.start.millis()
             while (next < until) {
-                val page = client.market.fundingRates(Symbol(spec.symbol), limit = 1000,
+                val page = client.usdFutures.market.fundingRates(Symbol(spec.symbol), limit = 1000,
                     startTime = next, endTime = until - 1).data
                 if (page.isEmpty()) break
                 for (event in page) {
@@ -322,10 +322,10 @@ class Archive(
         require(symbolPattern.matches(symbol) && limit in 2..1499 && minutes in intervals)
         val interval = Interval.entries.firstOrNull { it.wire == intervalName(minutes).lowercase() }
             ?: error("No REST interval for $minutes minutes")
-        val client = BinanceFutures()
+        val client = BinanceClient()
         try {
             val complete = nowMs() / (minutes * MINUTE) * (minutes * MINUTE)
-            val data = client.market.candles(Symbol(symbol), interval, limit, endTime = complete - 1).data
+            val data = client.usdFutures.market.candles(Symbol(symbol), interval, limit, endTime = complete - 1).data
                 .filter { it.closeTime < complete }
             require(data.isNotEmpty()) { "No candles returned" }
             val builder = Bars.Builder(data.first().openTime, minutes, data.size)

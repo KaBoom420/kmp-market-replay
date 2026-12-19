@@ -9,6 +9,21 @@ import kotlinx.serialization.json.Json
 import kotlin.test.*
 
 class PairsTest {
+    @Test fun smallWatchlistsRequestSymbolTopicsAndLargeOnesFilterTwoGlobalStreams() {
+        val pair = BinancePairs.topics(setOf("ETHUSDT", "BTCUSDC"))
+        assertEquals(
+            listOf("btcusdc@ticker", "btcusdc@markPrice", "ethusdt@ticker", "ethusdt@markPrice"),
+            pair.map { it.publicName },
+        )
+        fun symbols(n: Int) = (1..n).map { "ASSET${it}USDT" }.toSet()
+        assertEquals(64, BinancePairs.topics(symbols(32)).size)
+        for (n in listOf(33, 50, 100)) {
+            assertEquals(listOf("!ticker@arr", "!markPrice@arr"), BinancePairs.topics(symbols(n)).map { it.publicName })
+        }
+        assertFailsWith<IllegalArgumentException> { BinancePairs.topics(emptySet()) }
+        assertFailsWith<IllegalArgumentException> { BinancePairs.topics(setOf("BTCUSDT/ETHUSDT")) }
+    }
+
     @Test fun markAndTickerCannotRollEachOtherBack() {
         val wanted = setOf("BTCUSDT")
         val box = Json.parseToJsonElement("""[
