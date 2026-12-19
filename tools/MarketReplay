@@ -1,0 +1,23 @@
+#!/bin/sh
+# Linux distribution launcher. Never print diagnostic text on the MCP output stream.
+set -eu
+base=$(CDPATH= cd -- "$(dirname -- "$(readlink -f -- "$0")")" && pwd)
+if [ -n "${JAVA_HOME:-}" ]; then
+    java="$JAVA_HOME/bin/java"
+else
+    java=$(command -v java || true)
+fi
+if [ -z "$java" ] || [ ! -x "$java" ]; then
+    echo "Install Java 21 with desktop support or set JAVA_HOME." >&2
+    exit 1
+fi
+case "$base" in *:*) echo "Select a directory without a colon in the path." >&2; exit 1;; esac
+cp=""
+while IFS= read -r jar; do
+    cp="${cp:+$cp:}$base/lib/$jar"
+done < "$base/lib/classpath.txt"
+exec "$java" -Xmx3g -Dfile.encoding=UTF-8 \
+    "-Dcompose.application.resources.dir=$base/lib/resources" \
+    -Dcompose.application.configure.swing.globals=true \
+    "-Dskiko.library.path=$base/lib" "-Djpackage.app-path=$base/MarketReplay" \
+    -cp "$cp" io.github.kaboom420.replay.MainKt "$@"

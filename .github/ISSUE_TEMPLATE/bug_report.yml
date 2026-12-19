@@ -1,0 +1,34 @@
+name: Reproducible bug report
+description: Help isolate a simulation or integration problem
+title: "[Bug] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use a small synthetic example or public data. Remove all credentials, signatures, private logs and account information.
+  - type: input
+    id: version
+    attributes:
+      label: Market Replay release or Git commit
+    validations:
+      required: true
+  - type: input
+    id: platform
+    attributes:
+      label: Platform, device and browser or runtime version
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Minimal reproducer
+      description: Include the relevant input values, time units and settings.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: Expected and actual results
+      description: Where do they first differ?
+    validations:
+      required: true

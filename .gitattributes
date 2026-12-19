@@ -1,0 +1,9 @@
+* text=auto eol=lf
+gradlew.bat text eol=crlf
+*.jar binary
+*.png binary
+*.jpg binary
+*.klib binary
+# Kotlin ABI dumps end with a generated separator line.
+api/**/*.api linguist-generated=true whitespace=-blank-at-eof
+kotlin-js-store/**/yarn.lock linguist-generated=true
