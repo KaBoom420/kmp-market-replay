@@ -671,10 +671,10 @@ JVM      com.squareup.okio:okio-jvm:3.18.2
 Web      com.squareup.okio:okio-wasm-js:3.15.0
 JVM      io.github.kaboom420:binance-kmp-connector-jvm:0.2.0
 Web      io.github.kaboom420:binance-kmp-connector-wasm-js:0.2.0
-JVM      io.github.kaboom420:compose-market-chart-binance-jvm:0.1.0
-Web      io.github.kaboom420:compose-market-chart-binance-wasm-js:0.1.0
-JVM      io.github.kaboom420:compose-market-chart-jvm:0.1.0
-Web      io.github.kaboom420:compose-market-chart-wasm-js:0.1.0
+JVM      io.github.kaboom420:compose-market-chart-binance-jvm:0.1.1
+Web      io.github.kaboom420:compose-market-chart-binance-wasm-js:0.1.1
+JVM      io.github.kaboom420:compose-market-chart-jvm:0.1.1
+Web      io.github.kaboom420:compose-market-chart-wasm-js:0.1.1
 JVM      io.github.kaboom420:kmp-market-indicators-api-jvm:0.1.0
 Web      io.github.kaboom420:kmp-market-indicators-api-wasm-js:0.1.0
 JVM      io.github.kaboom420:kmp-market-indicators-jvm:0.1.0
@@ -881,8 +881,8 @@ Copyright 2026 KaBoom420
 
 Streaming technical indicators for Kotlin Multiplatform with provisional candles, warm-up handling and deterministic historical replay.
 
-compose-market-chart 0.1.0
-https://github.com/KaBoom420/compose-market-chart/tree/v0.1.0
+compose-market-chart 0.1.1
+https://github.com/KaBoom420/compose-market-chart/tree/v0.1.1
 ----------------------------------------------------------------------------
 Compose Market Chart
 Copyright 2026 KaBoom420
