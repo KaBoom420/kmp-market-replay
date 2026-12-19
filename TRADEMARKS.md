@@ -13,3 +13,5 @@ OpenAI, ChatGPT and Codex identify optional integrations with [OpenAI services](
 Kotlin, Compose, Ktor, Gradle and other product names and marks belong to their respective owners. The cover and social preview are illustrations.
 
 [Home](README.md) · [Notice](NOTICE) · [Third-party notices](THIRD-PARTY-NOTICES.txt)
+
+The small asset badges are drawn in Compose for identification. Names and marks associated with individual assets belong to their respective owners. Their presence does not indicate sponsorship.

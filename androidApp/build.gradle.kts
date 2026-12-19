@@ -10,7 +10,7 @@ android {
         applicationId = "io.github.kaboom420.replay"
         minSdk = 26
         targetSdk = 37
-        versionCode = 2
+        versionCode = 3
         versionName = rootProject.version.toString()
     }
     buildFeatures { compose = true }

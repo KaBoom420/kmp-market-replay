@@ -35,9 +35,9 @@ internal fun StartForward(d: Desk, close: () -> Unit) {
     val prefs = saved?.preset?.costs
     val settings = parsed?.getOrNull()?.settings
     var names by remember {
-        mutableStateOf(d.market?.symbol?.takeIf { symbolPattern.matches(it) } ?: "BTCUSDT")
+        mutableStateOf(d.market?.symbol?.takeIf { symbolPattern.matches(it) } ?: d.liveSymbol)
     }
-    var periods by remember { mutableStateOf(setOf(d.market?.bars?.minutes ?: 15)) }
+    var periods by remember { mutableStateOf(setOf(if (d.market?.origin == Origin.SAMPLE) d.liveFrame else d.market?.bars?.minutes ?: d.liveFrame)) }
     val symbols = remember(names) { pairs(names) }
     val invalid = symbols.firstOrNull { !symbolPattern.matches(it) }
     var capital by remember(selected) { mutableStateOf((settings?.capital ?: prefs?.capital ?: 1000.0).toString().removeSuffix(".0")) }
@@ -101,7 +101,7 @@ internal fun StartForward(d: Desk, close: () -> Unit) {
         }
         V(7)
         Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-            for (s in watchlist) {
+            for (s in (d.pairs.rows.map { it.symbol } + watchlist).distinct()) {
                 Action(s, active = s in symbols, fill = elevated, height = 28, size = 11, tag = "add-$s") {
                     names = (if (s in symbols) symbols - s else symbols + s).joinToString(", ")
                 }

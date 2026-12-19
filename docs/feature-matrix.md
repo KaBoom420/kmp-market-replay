@@ -2,13 +2,14 @@
 
 [Home](../README.md) · [Build guide](building.md) · [Testing](testing.md)
 
-Version 0.1.1 uses Kotlin Multiplatform and a common Compose workspace, with separate launchers, networking engines, storage and system integrations.
+Version 0.1.2 uses Kotlin Multiplatform and a common Compose workspace, with separate launchers, networking engines, storage and system integrations.
 
 | Capability | Desktop JVM | Android | iOS | WebAssembly |
 | --- | :---: | :---: | :---: | :---: |
 | Generated sample, seven editable strategies | Yes | Yes | Yes | Yes |
 | Pine subset, diagnostics and input controls | Yes | Yes | Yes | Yes |
 | Public USD-M history and live charts | Yes | Yes | Yes | Subject to browser and regional access |
+| Saved pair list and multiple intervals | Sidebar | Swipeable tabs | Swipeable tabs | Responsive |
 | Candles, studies, drawings and trade overlays | Yes | Yes | Yes | Yes |
 | Local library and paper accounts on multiple pairs | Yes | Foreground | Foreground | Visible tab |
 | Trade inspection, stop comparisons and fill audit | Yes | Yes | Yes | Yes |
@@ -37,3 +38,11 @@ The [Binance KMP Connector](https://github.com/KaBoom420/binance-kmp-connector) 
 - The simulation, local comparison tools and editor require no paid subscription. External services remain subject to their own terms and limits.
 
 [Supported strategy syntax](strategy-language.md) · [AI options and privacy](assistant.md) · [Backtest semantics](execution.md)
+
+## Pair tabs
+
+Each entry is keyed by contract and candle interval. Only the active live tab streams candles. Inactive tabs retain a bounded buffer and the chart restores matching candle timestamps when possible. A drawing expires if an anchor is outside the resynchronized history. Only one chart is mounted. A new backtest does not retain previous multi-year price arrays for other tabs.
+
+The pair rail shares a combined public ticker and mark-price subscription. Multiple intervals of one symbol share a single card quote. Above 32 symbols the app switches to the two all-market streams and filters locally. The ticker percentage is the rolling 24-hour change. Funding is the reported rate for the contract and can have a different period. Neither value feeds the simulator. An unrefreshed ticker falls back to the mark if available. A stale card is flagged.
+
+The selector discovers trading USD-M perpetuals with USDT or USDC quotes and supported symbol names. When the catalogue is offline, a short built-in list and manual entry remain available. Manually entered symbols may be unavailable. The application stores the list, interval, current live tab and compact mode in local pair preferences. It does not store or restore the live quote buffer across app launches.

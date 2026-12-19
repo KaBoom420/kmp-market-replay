@@ -13,7 +13,7 @@ plugins {
 }
 
 group = "io.github.kaboom420"
-version = "0.1.1"
+version = "0.1.2"
 
 kotlin {
     jvmToolchain(21)

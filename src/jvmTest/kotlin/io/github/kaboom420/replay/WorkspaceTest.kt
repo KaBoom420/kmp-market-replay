@@ -49,6 +49,80 @@ class WorkspaceTest {
     private fun hit(tag: String) = node(tag).performClick()
     private fun waitFor(condition: () -> Boolean) = ui.waitUntil(10_000) { condition() }
 
+    @Test fun addSwitchAndReopenFromTheLiveRail() {
+        hit("workspace-live")
+        node("pair-rail").assertIsDisplayed()
+        node("pair-BTCUSDT-15").assertIsDisplayed()
+        val initial = d.pairs.page
+        val old = d.liveControls
+        ui.runOnIdle { d.liveState.editStudies(old) { add("EMA") } }
+        hit("add-pair")
+        node("pair-search").performTextReplacement("ETH")
+        hit("choice-ETHUSDT")
+        hit("pair-frame-5")
+        hit("confirm-pair")
+        waitFor { d.liveSymbol == "ETHUSDT" && d.liveFrame == 5 }
+        assertEquals(5, d.pairs.rows.size)
+        assertTrue(d.liveControls.studies.isEmpty())
+        hit("pair-BTCUSDT-15")
+        assertSame(initial, d.pairs.page)
+        assertEquals("EMA", d.liveControls.studies.single().id)
+        hit("pair-collapse")
+        node("pair-ETHUSDT-5").performScrollTo().performClick()
+        assertEquals("ETHUSDT", d.liveSymbol)
+        hit("pair-collapse")
+        hit("add-pair-wide")
+        node("pair-search").performTextReplacement("ETHUSDT")
+        hit("confirm-pair")
+        assertEquals(5, d.pairs.rows.size)
+        hit("add-pair")
+        node("pair-search").performTextReplacement("ETHUSDT")
+        hit("unpin-ETHUSDT-5")
+        ui.runOnIdle { d.dismiss() }
+        assertEquals(4, d.pairs.rows.size)
+        hit("reopen-pair")
+        assertEquals(5, d.pairs.rows.size)
+        assertEquals(5, d.liveFrame)
+        hit("workspace-replay")
+        node("pair-rail").assertIsDisplayed()
+        node("market-chart").assertIsDisplayed()
+        ui.runOnIdle { assertTrue(d.station.accounts.value.isEmpty()) }
+    }
+
+    @Test fun localPairLayoutDoesNotPersistCandlesOrStudyEdits() {
+        val path = folder.root.path.toPath() / "saved" / "pairs.json"
+        val open = PairTabs.restore(path, null)
+        open.pin(Instrument("ETHUSDC", 30), false)
+        open.toggle()
+        open.page.chart.state.editStudies(open.page.chart.controls) { add("EMA") }
+        val again = PairTabs.restore(path, null)
+        assertTrue(open.saved)
+        assertEquals(open.layout, again.layout)
+        assertTrue(again.page.chart.controls.studies.isEmpty())
+        assertEquals(0, again.page.history.size)
+        Storage.save(path, "invalid")
+        val recovered = PairTabs.restore(path, null)
+        assertFalse(recovered.saved)
+        assertEquals(PairLayout(), recovered.layout)
+        assertEquals("invalid", Storage.readText(path, 256))
+    }
+
+    @Test fun historyViewsAreIndependentAndLiveStateIsUntouched() {
+        val first = requireNotNull(d.result)
+        val chart = d.chart
+        val live = d.pairs.page
+        ui.runOnIdle {
+            d.chart.editStudies(d.controls) { add("EMA") }
+            d.publish(DisplayRun(Engine.run(first.market.copy(symbol = "ETHUSDT"), first.request)), true)
+            assertNotSame(chart, d.chart)
+            assertTrue(d.controls.studies.isEmpty())
+            d.publish(DisplayRun(first), true)
+            assertSame(chart, d.chart)
+            assertEquals("EMA", d.controls.studies.single().id)
+            assertSame(live, d.pairs.page)
+        }
+    }
+
     @Test fun chartEditingIsScopedToTheSelectedWorkspace() {
         val x = listOf("live", "replay", "forward", "game").map {
             node("workspace-$it").fetchSemanticsNode().boundsInRoot.left

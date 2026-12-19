@@ -19,26 +19,9 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.*
 import androidx.compose.ui.unit.dp
 import com.composables.icons.lucide.*
-import io.github.kaboom420.binance.Interval
 import io.github.kaboom420.chart.*
-import io.github.kaboom420.chart.binance.BinanceChart
 import io.github.kaboom420.replay.*
 import kotlin.math.*
-
-@Composable
-internal fun AssetBadge(symbol: String, n: Int = 24) {
-    val tint = when {
-        symbol.startsWith("BTC") -> Color(0xFFF7931A)
-        symbol.startsWith("ETH") -> Color(0xFF687DE9)
-        symbol.startsWith("SOL") -> Color(0xFF7956D5)
-        symbol.startsWith("BNB") -> Color(0xFFE6AD24)
-        else -> Color(0xFF287CA2)
-    }
-    Box(Modifier.size(n.dp).background(tint, CircleShape), contentAlignment = Alignment.Center) {
-        if (symbol.startsWith("BTC")) Glyph(Lucide.Bitcoin, Color.White, n * 4 / 5)
-        else T(symbol.take(1), color = Color.White, size = n / 2, weight = bold)
-    }
-}
 
 @Composable
 internal fun ChartBar(d: Desk) {
@@ -46,7 +29,7 @@ internal fun ChartBar(d: Desk) {
     val active = if (d.live) d.liveFrame else d.market?.bars?.minutes ?: 15
     val opts = d.toolbar
     BoxWithConstraints(Modifier.fillMaxWidth().height(51.dp).background(panel)) {
-        val compact = maxWidth < 814.dp
+        val compact = maxWidth < 905.dp || (d.state.selectionName != null && maxWidth < 1030.dp)
         if (maxWidth < 562.dp) {
             PhoneChartBar(d, symbol, active)
             return@BoxWithConstraints
@@ -163,9 +146,7 @@ internal fun ChartWorkspace(d: Desk, modifier: Modifier) {
                 Box(Modifier.fillMaxHeight().width(1.dp).background(divider))
             }
             if (d.live) {
-                val interval = Interval.entries.first { it.wire == intervalName(d.liveFrame).lowercase() }
-                BinanceChart(Modifier.weight(1f), d.liveSymbol, interval, toolbar = false,
-                    feed = d.liveFeed, controls = d.liveControls, state = d.liveState)
+                LivePriceChart(d, Modifier.weight(1f).fillMaxHeight())
             } else if (ui != null) {
                 val r = ui.result
                 val tabs = remember(r) { { trade: Trade -> r.explain(trade) } }

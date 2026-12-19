@@ -10,6 +10,7 @@ import io.github.kaboom420.replay.resources.app_icon
 import io.github.kaboom420.replay.ui.AppContent
 import org.jetbrains.compose.resources.painterResource
 import io.github.kaboom420.replay.ui.Desk
+import io.github.kaboom420.replay.ui.PairTabs
 import java.awt.Dimension
 import java.awt.GraphicsEnvironment
 import kotlinx.coroutines.launch
@@ -27,12 +28,12 @@ fun main(args: Array<String>) {
 
 private fun desktopApplication() = application {
     val scope = rememberCoroutineScope()
-    val desk = remember { Desk(scope) }
+    val desk = remember { Desk(scope, pairs = PairTabs.restore()) }
     var closing by remember { mutableStateOf(false) }
     val screen = remember { GraphicsEnvironment.getLocalGraphicsEnvironment().maximumWindowBounds }
     val state = rememberWindowState(width = minOf(1480, screen.width - 44).coerceAtLeast(420).dp,
         height = minOf(920, screen.height - 70).coerceAtLeast(360).dp)
-    Window(title = "Market Replay 0.1.1", state = state, icon = painterResource(Res.drawable.app_icon), onCloseRequest = {
+    Window(title = "Market Replay 0.1.2", state = state, icon = painterResource(Res.drawable.app_icon), onCloseRequest = {
         if (!closing) {
             closing = true
             desk.cancel()

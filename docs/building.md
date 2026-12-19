@@ -4,11 +4,11 @@
 
 ## Linux download
 
-Download [the x86-64 ZIP and SHA256SUMS](https://github.com/KaBoom420/kmp-market-replay/releases/tag/v0.1.1) into one folder. Use a Java 21 installation with desktop modules. The portable ZIP contains the Linux native rendering library and application dependencies. You provide the Java runtime.
+Download [the x86-64 ZIP and SHA256SUMS](https://github.com/KaBoom420/kmp-market-replay/releases/tag/v0.1.2) into one folder. Use a Java 21 installation with desktop modules. The portable ZIP contains the Linux native rendering library and application dependencies. You provide the Java runtime.
 
 ```sh
 sha256sum --check --ignore-missing SHA256SUMS
-unzip kmp-market-replay-0.1.1-linux-x64.zip
+unzip kmp-market-replay-0.1.2-linux-x64.zip
 ./MarketReplay/MarketReplay
 ```
 
@@ -19,7 +19,7 @@ Check that the Linux filename appears with `OK`. If your extractor drops the exe
 Use JDK 21, Python 3.9+ and the checked-in Gradle wrapper. The first dependency resolution needs internet access. This project uses Kotlin 2.5.0, Compose Multiplatform 1.13.0 and Android Gradle Plugin 9.4.1. If your Gradle environment configures Android targets, set `ANDROID_HOME` to an installed SDK with Android API 37.2.
 
 ```sh
-git clone --branch v0.1.1 https://github.com/KaBoom420/kmp-market-replay.git
+git clone --branch v0.1.2 https://github.com/KaBoom420/kmp-market-replay.git
 cd kmp-market-replay
 python3 tools/bootstrap.py
 ./gradlew jvmTest run
@@ -71,7 +71,7 @@ The [public demo](https://kaboom420.github.io/kmp-market-replay/) runs entirely 
 ./gradlew createDistributable wasmJsBrowserDistribution
 python3 tools/package.py --out build/public-release
 mkdir -p build/site/kmp-market-replay
-unzip build/public-release/kmp-market-replay-0.1.1-web.zip -d build/site/kmp-market-replay
+unzip build/public-release/kmp-market-replay-0.1.2-web.zip -d build/site/kmp-market-replay
 python3 -m http.server 8080 --bind 127.0.0.1 --directory build/site
 ```
 

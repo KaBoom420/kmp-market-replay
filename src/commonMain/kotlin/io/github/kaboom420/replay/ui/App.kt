@@ -15,7 +15,7 @@ import kotlinx.serialization.json.*
 @Composable
 fun MarketReplay() {
     val scope = rememberCoroutineScope()
-    val desk = remember(scope) { Desk(scope) }
+    val desk = remember(scope) { Desk(scope, pairs = PairTabs.restore()) }
     if (!desktop) {
         LifecycleEventEffect(Lifecycle.Event.ON_STOP) {
             desk.playing = false
@@ -79,7 +79,7 @@ private fun Integrations(d: Desk) {
         V(12)
         Row(Modifier.fillMaxWidth()) {
             Action("Setup guide", Lucide.BookOpen, color = blue, border = outline) {
-                uri.openUri("https://github.com/KaBoom420/kmp-market-replay/blob/v0.1.1/docs/mcp.md")
+                uri.openUri("https://github.com/KaBoom420/kmp-market-replay/blob/v0.1.2/docs/mcp.md")
             }
         }
         V(3)

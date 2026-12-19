@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.2](https://github.com/KaBoom420/kmp-market-replay/releases/tag/v0.1.2)
+
+- Added a pair sidebar with asset badges on desktop and a swipeable strip on smaller screens.
+- Search active perpetual contracts, select an interval and add multiple timeframes for one symbol. Close and reopen tabs.
+- View prices, rolling 24-hour changes and funding through a shared public subscription. Only the active live chart collects candles.
+- Keep the tab list locally. Use independent chart edits per view and reuse pinned symbols in Backtest and Forward.
+
 ## [0.1.1](https://github.com/KaBoom420/kmp-market-replay/releases/tag/v0.1.1)
 
 - Live chart opens first, followed by Backtest, Forward and Challenge on every screen size. The historical example loads in the background.

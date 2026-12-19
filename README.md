@@ -17,11 +17,21 @@
 
 **Try a strategy on historical candles, then put the same saved rules to work on live prices with virtual money.** Inspect the two bars behind an entry, drag a stop to run an alternative scenario, or challenge the strategy on a chart with the future hidden.
 
-**[v0.1.1](https://github.com/KaBoom420/kmp-market-replay/releases/tag/v0.1.1)** &nbsp; · &nbsp; [Linux x64 ZIP](https://github.com/KaBoom420/kmp-market-replay/releases/download/v0.1.1/kmp-market-replay-0.1.1-linux-x64.zip) &nbsp; · &nbsp; [Web ZIP](https://github.com/KaBoom420/kmp-market-replay/releases/download/v0.1.1/kmp-market-replay-0.1.1-web.zip) &nbsp; · &nbsp; [SHA-256](https://github.com/KaBoom420/kmp-market-replay/releases/download/v0.1.1/SHA256SUMS) &nbsp; · &nbsp; [Apache 2.0](LICENSE)
+**[v0.1.2](https://github.com/KaBoom420/kmp-market-replay/releases/tag/v0.1.2)** &nbsp; · &nbsp; [Linux x64 ZIP](https://github.com/KaBoom420/kmp-market-replay/releases/download/v0.1.2/kmp-market-replay-0.1.2-linux-x64.zip) &nbsp; · &nbsp; [Web ZIP](https://github.com/KaBoom420/kmp-market-replay/releases/download/v0.1.2/kmp-market-replay-0.1.2-web.zip) &nbsp; · &nbsp; [SHA-256](https://github.com/KaBoom420/kmp-market-replay/releases/download/v0.1.2/SHA256SUMS) &nbsp; · &nbsp; [Apache 2.0](LICENSE)
 
 [![BTCUSDT chart with a long position, closed short, Pine editor and results after costs](docs/assets/desktop-1500.png)](https://kaboom420.github.io/kmp-market-replay/)
 
 *BTCUSDT, 15 minutes, November 2026. The supplied EMA example lost 147.36 out of 1,000 USDT in this historical simulation. Live chart opens on public BTCUSDT prices. Backtest works offline with a generated sample or locally cached history.*
+
+## Follow several markets
+
+[![Live chart with BTC, ETH, SOL and XRP cards](docs/assets/pairs-1500.png)](https://kaboom420.github.io/kmp-market-replay/)
+
+Click **+ Add pair**, search for a USDT or USDC perpetual and choose a timeframe. Try ETHUSDT on both 5m and 15m. Each tab keeps its own zoom, drawings, studies and undo history in this session. The pair list, active live tab and sidebar mode survive a restart. On phones, swipe the tabs above the chart. Use the **×** beside an open contract in the picker to remove it. You can reopen the most recently closed tab.
+
+- **Live chart** shows last trades, 24-hour changes and funding. A mark-price fallback is labeled. [How data is shared](docs/feature-matrix.md#pair-tabs)
+- **Backtest** uses the same shortcuts without showing live quotes. Selecting another contract reuses the loaded archive dates or requests recent closed candles. Check the symbol, interval and costs after switching.
+- **Forward** offers pinned symbols as shortcuts when creating a virtual account. Adding or removing a chart tab never starts or stops a forward test.
 
 ## Reading and editing the chart
 

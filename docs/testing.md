@@ -2,17 +2,19 @@
 
 [Home](../README.md) · [Build guide](building.md) · [Simulation rules](execution.md)
 
-These are reproduction notes for 0.1.1. They distinguish public network checks from offline fixtures. All orders in the application and tests are virtual.
+These are reproduction notes for 0.1.2. They distinguish public network checks from offline fixtures. All orders in the application and tests are virtual.
 
 ## What was exercised
 
 | Target | Checks |
 | --- | --- |
-| Linux x86-64, Java 21 | 63 JVM tests with local archives, opt-in public network checks and speech fixtures. Includes headless screenshots, Compose interaction, paper journals, live recovery, interpreter and MCP tests. |
-| Android API 34 emulator | 30 tests with public network checks enabled. Debug APK installed and launched separately. |
-| iOS arm64 simulator | 30 tests with public network checks enabled. Xcode UI test separately launches the Swift app, checks tab order and the switch to Backtest, makes a blind decision, reveals the next candles and rotates the simulator. |
-| WebAssembly, Chrome headless | 30 tests with public network checks enabled. Browser smoke test of the packaged static site under a subpath, REST, WebSocket, archive and funding history. |
+| Linux x86-64, Java 21 | 72 JVM tests with local archives, opt-in public network checks and speech fixtures. Includes headless screenshots, Compose interaction, paper journals, live recovery, interpreter and MCP tests. |
+| Android API 34 emulator | 35 tests with public network checks enabled. Debug APK installed and launched separately. |
+| iOS arm64 simulator | 35 tests with public network checks enabled. Xcode UI test separately launches the Swift app, checks tab order, adds ETHUSDT on 5m, switches to Backtest, makes a blind decision, reveals the next candles and rotates the simulator. |
+| WebAssembly, Chrome headless | 35 tests with public network checks enabled. Browser smoke test of the packaged static site under a subpath, REST, WebSocket, archive and funding history. |
 | MCP | JSON-RPC discovery and initialization checks. A Python MCP SDK client negotiated 2025-11-25 and exercised all seven tools, invalid input and a complete four-year run. |
+
+The live pair checks cover ticker and funding updates over a shared subscription. The desktop run requested 50 symbols and received an update for each. The check waits for complete ticker and funding data on BTCUSDT and ETHUSDT only. A second run switched between BTCUSDT on 15m and ETHUSDT on 5m at desktop and phone widths.
 
 The portable network suite checks a full public January 2025 BTCUSDT archive, a cached rerun and recoverable simulated positions on live streams. The injected test strategy creates a predictable entry for verification. A separate controlled feed checks that multiple accounts share a connection without sharing positions. Live data availability can change.
 

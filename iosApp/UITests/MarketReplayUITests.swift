@@ -17,6 +17,17 @@ final class MarketReplayUITests: XCTestCase {
         XCTAssertLessThan(replay.frame.midX, forward.frame.midX)
         XCTAssertLessThan(forward.frame.midX, nav.frame.midX)
         XCTAssertTrue(items["undo"].waitForExistence(timeout: 10))
+        let addPair = items["add-pair"]
+        XCTAssertTrue(addPair.waitForExistence(timeout: 10))
+        addPair.tap()
+        let eth = items["choice-ETHUSDT"]
+        XCTAssertTrue(eth.waitForExistence(timeout: 10))
+        eth.tap()
+        items["pair-frame-5"].tap()
+        let confirm = items["confirm-pair"]
+        if !confirm.isHittable { app.swipeUp() }
+        confirm.tap()
+        XCTAssertTrue(items["pair-ETHUSDT-5"].waitForExistence(timeout: 10))
         replay.tap()
         XCTAssertTrue(items["market-chart"].waitForExistence(timeout: 15), app.debugDescription)
         XCTAssertTrue(nav.waitForExistence(timeout: 20), app.debugDescription)

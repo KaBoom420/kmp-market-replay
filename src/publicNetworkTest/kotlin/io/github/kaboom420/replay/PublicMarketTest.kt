@@ -13,6 +13,29 @@ import kotlin.time.Duration.Companion.seconds
 
 /** Manual opt-in only. Exercise the public network, local storage and ZIP decompression. */
 class PublicMarketTest {
+    @Test fun livePairCardsShareOneMarketSubscription() = runTest(timeout = 48.seconds) {
+        withContext(Dispatchers.Default) {
+            withTimeout(41_000) {
+                val keys = setOf("BTCUSDT", "ETHUSDT", "SOLUSDT", "XRPUSDT")
+                val contracts = BinancePairs.contracts()
+                assertTrue(contracts.map { it.symbol }.containsAll(keys))
+                assertTrue(contracts.any { it.symbol == "BTCUSDC" })
+                val latest = mutableMapOf<String, PairQuote>()
+                BinancePairs.observe(keys).first { batch ->
+                    for ((symbol, update) in batch) {
+                        assertTrue(symbol in keys)
+                        latest[symbol] = latest[symbol]?.merge(update) ?: update
+                    }
+                    keys.all { key ->
+                        val q = latest[key]
+                        q?.mark != null && q.trade != null && q.change != null && q.rate != null
+                    }
+                }
+                println("Pair picker · ${contracts.size} live USD-M perpetuals · ${latest.size} complete cards")
+            }
+        }
+    }
+
     @Test fun onlineThenOffline() = runTest(timeout = 95.seconds) {
         withContext(Dispatchers.Default) {
             withTimeout(85_000) {

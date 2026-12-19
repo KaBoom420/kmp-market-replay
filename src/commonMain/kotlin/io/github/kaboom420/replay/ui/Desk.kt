@@ -15,6 +15,7 @@ import io.github.kaboom420.replay.engine.Result
 import io.github.kaboom420.replay.script.*
 import kotlinx.coroutines.*
 import io.github.kaboom420.replay.paper.Station
+import io.github.kaboom420.replay.paper.Instrument
 import kotlinx.datetime.YearMonth
 import kotlin.math.max
 import kotlin.math.min
@@ -23,7 +24,7 @@ internal enum class Workspace { LIVE, REPLAY, FORWARD, CHALLENGE }
 internal enum class Drawer { STRATEGY, TRADE, ASSISTANT, COMPARE, VALIDATE, MATCHES }
 internal enum class Editor { CODE, INPUTS, EXECUTION }
 internal enum class Shelf { OVERVIEW, TRADES, EQUITY, AUDIT }
-internal enum class Modal { SYMBOL, HISTORY, EXAMPLES, TIMEFRAME, METHODS, DATA, SAVE, OPEN, EXPORT, INTEGRATIONS, START, ACCOUNT, ACTIONS }
+internal enum class Modal { ADD_PAIR, SYMBOL, HISTORY, EXAMPLES, TIMEFRAME, METHODS, DATA, SAVE, OPEN, EXPORT, INTEGRATIONS, START, ACCOUNT, ACTIONS }
 
 /** Build all heavy indices off the Compose UI thread. */
 internal class DisplayRun(val result: Result) {
@@ -72,7 +73,7 @@ internal fun validate(text: String, tick: Double): ValidationState = try {
 /** The workspace keeps editable drafts separate from the last successful run. */
 internal class Desk(
     val scope: CoroutineScope, val archive: Archive = Archive(), val station: Station = Station(scope),
-    val liveFeed: MarketFeed = BinancePublicFeed(),
+    val liveFeed: MarketFeed = BinancePublicFeed(), val pairs: PairTabs = PairTabs(),
 ) {
     var selectedAccount by mutableStateOf<String?>(null)
     var paperAccounts by mutableStateOf(false)
@@ -108,12 +109,14 @@ internal class Desk(
     }
     val assistant = Assistant(this)
     val source = TextFieldState(Examples.average.code)
-    val chart = ChartState(initialBars = 106.0)
-    val liveState = ChartState()
-    val controls = ChartControls(Studies, ChartOptions(colors = chartColors, priceFont = androidx.compose.ui.text.font.FontFamily.Monospace, priceWidth = 97.dp))
-    val liveControls = ChartControls(Studies, controls.options.copy(symbol = "BTCUSDT"))
-    var liveSymbol by mutableStateOf("BTCUSDT")
-    var liveFrame by mutableIntStateOf(15)
+    private val savedReplays = mutableMapOf<String, ChartPage>()
+    private var replayPage by mutableStateOf(ChartPage(false))
+    val chart get() = replayPage.state
+    val controls get() = replayPage.controls
+    val liveState get() = pairs.page.chart.state
+    val liveControls get() = pairs.page.chart.controls
+    val liveSymbol get() = pairs.active.symbol
+    val liveFrame get() = pairs.active.minutes
     var workspace by mutableStateOf(Workspace.LIVE)
     var modal by mutableStateOf<Modal?>(null)
     var drawer by mutableStateOf<Drawer?>(Drawer.STRATEGY)
@@ -247,34 +250,35 @@ internal class Desk(
         playing = false
     }
 
-    private fun resetFeed() {
-        liveControls.options = liveControls.options.copy(symbol = liveSymbol, priceRange = null)
-        liveState.reset()
-        liveState.replaceDrawings(emptyList())
-        liveState.clearHistory()
-        liveState.tool = Tool.CURSOR
+    fun symbol(name: String) {
+        openPair(Instrument(name, if (live) liveFrame else market?.bars?.minutes ?: 15), pin = live)
     }
 
-    fun symbol(name: String) {
+    /** A history switch preserves the selected dates and never opens a virtual trading account. */
+    fun openPair(item: Instrument, pin: Boolean = true) {
         modal = null
-        val m = market
         if (live) {
-            if (liveSymbol == name) return
-            liveSymbol = name
-            resetFeed()
-        } else if (m?.origin == Origin.ARCHIVE) {
-            val s = PeriodSpec(name, m.source.start.utcDay(), m.source.until.utcDay())
-            open(s, m.bars.minutes, online = !archive.cached(s) || costs.funding && !archive.hasFunding(s),
-                funding = costs.funding, filters = costs.limits != null)
-        } else snapshot(name, m?.bars?.minutes ?: 15)
+            pairs.pin(item, small)
+            return
+        }
+        if (busy != null) return
+        if (pin) pairs.pin(item, small, select = false)
+        val current = market
+        if (current?.symbol == item.symbol) {
+            frame(item.minutes)
+        } else if (current?.origin == Origin.ARCHIVE) {
+            val spec = PeriodSpec(item.symbol, current.source.start.utcDay(), current.source.until.utcDay())
+            val limits = costs.limits != null
+            val online = !archive.cached(spec) || costs.funding && !archive.hasFunding(spec) ||
+                limits && runCatching { Limits.read(item.symbol, archive.root) }.getOrNull() == null
+            open(spec, item.minutes, online = online, funding = costs.funding, filters = limits)
+        } else snapshot(item.symbol, item.minutes)
     }
 
     fun frame(minutes: Int) {
         modal = null
         if (live) {
-            if (liveFrame == minutes) return
-            liveFrame = minutes
-            resetFeed()
+            pairs.frame(minutes, small)
             return
         }
         val m = market ?: return
@@ -345,10 +349,11 @@ internal class Desk(
         val m = next.result.market
         revealed = next.result.until
         if (reset) {
-            chart.reset()
-            if (small) { chart.show(0.0, 52.0); chart.follow() }
-            chart.replaceDrawings(emptyList())
-            chart.clearHistory()
+            // Keep view state only. The previous run and its potentially multi-year arrays can be reclaimed.
+            val key = "${m.origin}/${m.label}/${m.bars.start}/${m.bars.until}"
+            replayPage = savedReplays.getOrPut(key) { ChartPage(small, m.symbol) }
+            replayPage.resize(small)
+            chart.clearSelection()
             chart.tool = Tool.CURSOR
         }
         controls.options = controls.options.copy(symbol = m.symbol, quote = m.quote, priceRange = null,

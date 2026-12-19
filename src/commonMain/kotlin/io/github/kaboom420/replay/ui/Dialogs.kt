@@ -23,7 +23,8 @@ import kotlinx.datetime.YearMonth
 internal fun Dialogs(d: Desk, item: Modal, mcp: @Composable () -> Unit) {
     val close = { d.modal = null; d.afterSave = false }
     when (item) {
-        Modal.SYMBOL -> Symbols(d, close)
+        Modal.ADD_PAIR -> AddPair(d, close)
+        Modal.SYMBOL -> if (d.live) AddPair(d, close) else Symbols(d, close)
         Modal.HISTORY -> History(d, close)
         Modal.TIMEFRAME -> Sheet("Chart interval", close, 415) {
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {

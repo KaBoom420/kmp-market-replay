@@ -150,7 +150,7 @@ private fun Footer(d: Desk) {
         T("MCP", Modifier.tap("Connect a local MCP client") { d.modal = Modal.INTEGRATIONS }
             .testTag("mcp").padding(horizontal = 3.dp, vertical = 2.dp), subtle, 11, strong)
         H(14)
-        T("v0.1.1", color = quiet, size = 11, code = true)
+        T("v0.1.2", color = quiet, size = 11, code = true)
     }
 }
 
@@ -216,6 +216,7 @@ internal fun WorkspaceSurface(
     game: @Composable () -> Unit,
 ) {
     EditorWatch(d)
+    ObservePairs(d)
     LaunchedEffect(d.station) {
         try { d.station.load() }
         catch (e: CancellationException) { throw e }
@@ -262,6 +263,7 @@ internal fun WorkspaceSurface(
                     } else if (d.workspace == Workspace.CHALLENGE) {
                         Box(Modifier.fillMaxWidth().weight(1f)) { game() }
                     } else BoxWithConstraints(Modifier.fillMaxWidth().weight(1f)) {
+                        val workspaceWidth = maxWidth
                         val item = d.drawer?.takeIf { !d.maximized && !d.live }
                         val expanded = d.wideEditor && item == Drawer.STRATEGY
                         val width = if (phone && maxWidth < 590.dp) maxWidth else if (expanded) (maxWidth * 0.47f).coerceIn(400.dp, 860.dp)
@@ -283,7 +285,12 @@ internal fun WorkspaceSurface(
                             }
                         }
                         Row(Modifier.fillMaxSize()) {
+                            if (!phone && !d.maximized) {
+                                PairRail(d, workspaceWidth)
+                                Box(Modifier.fillMaxHeight().width(1.dp).background(divider))
+                            }
                             Column(Modifier.weight(1f)) {
+                                if (phone && !d.maximized) PairStrip(d, short)
                                 ChartWorkspace(d, Modifier.fillMaxWidth().weight(1f))
                                 if (d.run != null && !d.live && !d.maximized && !d.minimized && !short) {
                                     ShelfPanel(d, Modifier.fillMaxWidth().height(report))
